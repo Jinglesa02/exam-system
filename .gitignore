@@ -1,0 +1,8 @@
+target/
+.idea/
+*.iml
+.DS_Store
+.vscode/
+
+# Local database configuration / secrets
+src/main/resources/application.properties

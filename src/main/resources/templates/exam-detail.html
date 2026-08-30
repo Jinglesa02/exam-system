@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${exam.title}">Exam</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <strong>Exam System — Teacher</strong>
+    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
+</div>
+<div class="container">
+
+    <div class="card">
+        <h2 th:text="${exam.title}"></h2>
+        <p th:text="${exam.description}"></p>
+        <p>Duration: <strong th:text="${exam.durationMinutes}"></strong> min &nbsp;|&nbsp;
+           Total marks: <strong th:text="${exam.totalMarks}"></strong> &nbsp;|&nbsp;
+           Status:
+           <span class="badge" th:if="${exam.published}">Published</span>
+           <span class="badge" style="background:#fef3c7;color:#92400e;" th:unless="${exam.published}">Draft</span>
+        </p>
+        <p th:if="${error}" class="error" th:text="${error}"></p>
+        <form th:action="@{/teacher/exams/{id}/publish(id=${exam.id})}" method="post" th:unless="${exam.published}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button class="btn" type="submit">Publish Exam</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Questions</h3>
+        <ol>
+            <li th:each="q, i : ${exam.questions}" style="margin-bottom:10px;">
+                <strong th:text="${q.questionText}"></strong>
+                <span class="badge" th:text="${q.type}"></span>
+                <span>(<span th:text="${q.marks}"></span> marks)</span>
+                <div th:if="${q.type.name() == 'MCQ'}" style="font-size:14px;color:#4b5563;">
+                    A) <span th:text="${q.optionA}"></span> &nbsp;
+                    B) <span th:text="${q.optionB}"></span> &nbsp;
+                    C) <span th:text="${q.optionC}"></span> &nbsp;
+                    D) <span th:text="${q.optionD}"></span> &nbsp;
+                    — Correct: <strong th:text="${q.correctOption}"></strong>
+                </div>
+            </li>
+        </ol>
+        <p th:if="${exam.questions.isEmpty()}">No questions added yet.</p>
+    </div>
+
+    <div class="card">
+        <h3>Add MCQ Question</h3>
+        <form th:action="@{/teacher/exams/{id}/questions/mcq(id=${exam.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>Question text</label>
+            <textarea name="text" rows="2" required></textarea>
+            <label>Option A</label><input type="text" name="optionA" required>
+            <label>Option B</label><input type="text" name="optionB" required>
+            <label>Option C</label><input type="text" name="optionC" required>
+            <label>Option D</label><input type="text" name="optionD" required>
+            <label>Correct Option (A/B/C/D)</label><input type="text" name="correctOption" maxlength="1" required>
+            <label>Marks</label><input type="number" name="marks" value="1" min="1" required>
+            <button class="btn" type="submit">Add MCQ</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Add Subjective Question</h3>
+        <form th:action="@{/teacher/exams/{id}/questions/subjective(id=${exam.id})}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>Question text</label>
+            <textarea name="text" rows="2" required></textarea>
+            <label>Marks</label><input type="number" name="marks" value="5" min="1" required>
+            <button class="btn" type="submit">Add Subjective Question</button>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>

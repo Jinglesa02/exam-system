@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Online Exam System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container" style="max-width:400px;">
+    <div class="card">
+        <h2>Login</h2>
+        <p th:if="${param.error}" class="error">Invalid email or password.</p>
+        <p th:if="${param.logout}" class="success">You have been logged out.</p>
+
+        <form th:action="@{/login}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>Email</label>
+            <input type="email" name="username" required autofocus>
+
+            <label>Password</label>
+            <input type="password" name="password" required>
+
+            <button class="btn" type="submit" style="width:100%;">Log In</button>
+        </form>
+
+        <p style="margin-top:16px;">No account? <a th:href="@{/register}">Register here</a></p>
+        <p style="font-size:12px;color:#6b7280;">Default admin: admin@examsystem.com / admin123</p>
+    </div>
+</div>
+</body>
+</html>

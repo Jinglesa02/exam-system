@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Results</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <strong>Exam System — Teacher</strong>
+    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
+</div>
+<div class="container">
+    <div class="card">
+        <h2 th:text="'Results: ' + ${exam.title}"></h2>
+        <table>
+            <tr><th>Student</th><th>Status</th><th>Marks</th><th></th></tr>
+            <tr th:each="a : ${attempts}">
+                <td th:text="${a.student.fullName}"></td>
+                <td th:text="${a.status}"></td>
+                <td th:text="${a.totalMarksObtained} + ' / ' + ${exam.totalMarks}"></td>
+                <td>
+                    <a th:href="@{/teacher/attempts/{id}/grade(id=${a.id})}"
+                       th:if="${a.status.name() == 'SUBMITTED'}">Grade subjective answers</a>
+                </td>
+            </tr>
+        </table>
+        <p th:if="${attempts.isEmpty()}">No student has attempted this exam yet.</p>
+    </div>
+</div>
+</body>
+</html>

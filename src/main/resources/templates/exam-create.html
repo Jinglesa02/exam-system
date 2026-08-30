@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>New Exam</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <strong>Exam System — Teacher</strong>
+    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
+</div>
+<div class="container" style="max-width:500px;">
+    <div class="card">
+        <h2>Create New Exam</h2>
+        <form th:action="@{/teacher/exams/new}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>Title</label>
+            <input type="text" name="title" required>
+
+            <label>Description</label>
+            <textarea name="description" rows="3"></textarea>
+
+            <label>Duration (minutes)</label>
+            <input type="number" name="durationMinutes" min="1" value="30" required>
+
+            <button class="btn" type="submit">Create Exam</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

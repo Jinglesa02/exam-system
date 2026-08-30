@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${exam.title}">Exam</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <strong th:text="${exam.title}">Exam</strong>
+    <div id="timer">--:--</div>
+</div>
+<div class="container">
+    <form id="examForm" th:action="@{/student/attempts/{id}/submit(id=${attempt.id})}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+        <div class="card" th:each="q, i : ${exam.questions}">
+            <p><strong th:text="${i.count} + '. ' + ${q.questionText}"></strong>
+               <span style="font-size:12px;color:#6b7280;">(<span th:text="${q.marks}"></span> marks)</span></p>
+
+            <div th:if="${q.type.name() == 'MCQ'}">
+                <label><input type="radio" th:name="'q_' + ${q.id}" value="A"> A) <span th:text="${q.optionA}"></span></label><br>
+                <label><input type="radio" th:name="'q_' + ${q.id}" value="B"> B) <span th:text="${q.optionB}"></span></label><br>
+                <label><input type="radio" th:name="'q_' + ${q.id}" value="C"> C) <span th:text="${q.optionC}"></span></label><br>
+                <label><input type="radio" th:name="'q_' + ${q.id}" value="D"> D) <span th:text="${q.optionD}"></span></label>
+            </div>
+
+            <div th:if="${q.type.name() == 'SUBJECTIVE'}">
+                <textarea th:name="'q_' + ${q.id}" rows="4" placeholder="Type your answer..."></textarea>
+            </div>
+        </div>
+
+        <button class="btn" type="submit" onclick="return confirm('Submit exam? This cannot be undone.');">
+            Submit Exam
+        </button>
+    </form>
+</div>
+
+<script th:inline="javascript">
+    // Timer is calculated server-side from startedAt + durationMinutes so a page
+    // refresh (or closing the tab) can't extend the student's time.
+    const startedAt = /*[[${attempt.startedAt}]]*/ null;
+    const durationMinutes = /*[[${exam.durationMinutes}]]*/ 30;
+
+    const startTime = new Date(startedAt).getTime();
+    const endTime = startTime + durationMinutes * 60 * 1000;
+
+    const timerEl = document.getElementById('timer');
+
+    function tick() {
+        const remainingMs = endTime - Date.now();
+        if (remainingMs <= 0) {
+            timerEl.textContent = "00:00";
+            document.getElementById('examForm').submit(); // auto-submit when time is up
+            return;
+        }
+        const totalSeconds = Math.floor(remainingMs / 1000);
+        const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+        const secs = String(totalSeconds % 60).padStart(2, '0');
+        timerEl.textContent = mins + ":" + secs;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+
+    // Basic anti-cheat signal: warn (and could log) if the student switches tabs.
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            console.warn('Tab switch detected during exam.');
+        }
+    });
+</script>
+</body>
+</html>

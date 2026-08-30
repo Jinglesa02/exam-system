@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Result</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <strong>Exam System — Student</strong>
+    <div><a th:href="@{/student/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
+</div>
+<div class="container">
+    <div class="card">
+        <h2 th:text="${attempt.exam.title}"></h2>
+        <p>Status: <span class="badge" th:text="${attempt.status}"></span></p>
+
+        <p th:if="${attempt.status.name() == 'SUBMITTED'}" style="color:#92400e;">
+            Your MCQ score is shown below. Subjective answers are pending review by your teacher —
+            final total will update once grading is complete.
+        </p>
+
+        <h3 th:text="'Score: ' + ${attempt.totalMarksObtained} + ' / ' + ${attempt.exam.totalMarks}"></h3>
+
+        <table>
+            <tr><th>Question</th><th>Your Answer</th><th>Marks</th></tr>
+            <tr th:each="a : ${attempt.answers}">
+                <td th:text="${a.question.questionText}"></td>
+                <td th:text="${a.responseText}"></td>
+                <td th:text="${a.marksObtained != null ? a.marksObtained : 'Pending'}"></td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

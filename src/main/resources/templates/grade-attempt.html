@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Grade Attempt</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <strong>Exam System — Teacher</strong>
+    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
+</div>
+<div class="container">
+    <div class="card">
+        <h2 th:text="'Grading: ' + ${attempt.student.fullName} + ' — ' + ${attempt.exam.title}"></h2>
+
+        <div th:each="ans : ${attempt.answers}" style="margin-bottom:18px;border-bottom:1px solid #eee;padding-bottom:14px;">
+            <p><strong th:text="${ans.question.questionText}"></strong>
+               <span class="badge" th:text="${ans.question.type}"></span>
+               (max <span th:text="${ans.question.marks}"></span> marks)</p>
+            <p>Student's answer: <em th:text="${ans.responseText}"></em></p>
+
+            <div th:if="${ans.question.type.name() == 'MCQ'}">
+                Auto-graded — marks: <strong th:text="${ans.marksObtained}"></strong>
+                (<span th:text="${ans.isCorrect} ? 'Correct' : 'Incorrect'"></span>)
+            </div>
+
+            <form th:if="${ans.question.type.name() == 'SUBJECTIVE'}"
+                  th:action="@{/teacher/answers/{id}/grade(id=${ans.id})}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="attemptId" th:value="${attempt.id}">
+                <label>Award marks (0 - <span th:text="${ans.question.marks}"></span>)</label>
+                <input type="number" name="marks" th:min="0" th:max="${ans.question.marks}"
+                       th:value="${ans.marksObtained}" required>
+                <button class="btn" type="submit">Save Grade</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

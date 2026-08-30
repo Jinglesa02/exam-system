@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="navbar">
+    <strong>Exam System — Student</strong>
+    <div><a th:href="@{/logout}">Logout</a></div>
+</div>
+<div class="container">
+
+    <div class="card">
+        <h2>Available Exams</h2>
+        <table>
+            <tr><th>Title</th><th>Duration</th><th>Total Marks</th><th></th></tr>
+            <tr th:each="exam : ${exams}">
+                <td th:text="${exam.title}"></td>
+                <td th:text="${exam.durationMinutes} + ' min'"></td>
+                <td th:text="${exam.totalMarks}"></td>
+                <td><a class="btn" th:href="@{/student/exams/{id}/take(id=${exam.id})}">Start</a></td>
+            </tr>
+        </table>
+        <p th:if="${exams.isEmpty()}">No exams are currently published.</p>
+    </div>
+
+    <div class="card">
+        <h2>My Attempts</h2>
+        <table>
+            <tr><th>Exam</th><th>Status</th><th>Marks</th><th></th></tr>
+            <tr th:each="a : ${myAttempts}">
+                <td th:text="${a.exam.title}"></td>
+                <td th:text="${a.status}"></td>
+                <td th:text="${a.totalMarksObtained} + ' / ' + ${a.exam.totalMarks}"></td>
+                <td><a th:href="@{/student/attempts/{id}/result(id=${a.id})}">View</a></td>
+            </tr>
+        </table>
+        <p th:if="${myAttempts.isEmpty()}">You haven't attempted any exams yet.</p>
+    </div>
+
+</div>
+</body>
+</html>
