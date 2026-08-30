@@ -8,7 +8,11 @@
 <body>
 <div class="navbar">
     <strong>Exam System — Student</strong>
-    <div><a th:href="@{/logout}">Logout</a></div>
+    <div>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+        <button type="submit" class="btn">Logout</button>
+        </form>
+    </div>
 </div>
 <div class="container">
 
