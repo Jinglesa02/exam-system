@@ -1,79 +1,873 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title th:text="${exam.title}">Exam</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${exam.title} + ' - Exam Builder'">
+        Exam Builder
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="exam-builder-page">
+
+
+<!-- =====================================================
+     NAVBAR
+     ===================================================== -->
+
 <div class="navbar">
-    <strong>Exam System — Teacher</strong>
-    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
-</div>
-<div class="container">
 
-    <div class="card">
-        <h2 th:text="${exam.title}"></h2>
-        <p th:text="${exam.description}"></p>
-        <p>Duration: <strong th:text="${exam.durationMinutes}"></strong> min &nbsp;|&nbsp;
-           Total marks: <strong th:text="${exam.totalMarks}"></strong> &nbsp;|&nbsp;
-           Status:
-           <span class="badge" th:if="${exam.published}">Published</span>
-           <span class="badge" style="background:#fef3c7;color:#92400e;" th:unless="${exam.published}">Draft</span>
-        </p>
-        <p th:if="${error}" class="error" th:text="${error}"></p>
-        <form th:action="@{/teacher/exams/{id}/publish(id=${exam.id})}" method="post" th:unless="${exam.published}">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <button class="btn" type="submit">Publish Exam</button>
-        </form>
+    <div class="nav-brand">
+
+        <span class="nav-logo">
+            🎓
+        </span>
+
+        <div>
+
+            <strong>
+                Online Examination System
+            </strong>
+
+            <small>
+                Teacher Portal
+            </small>
+
+        </div>
+
     </div>
 
-    <div class="card">
-        <h3>Questions</h3>
-        <ol>
-            <li th:each="q, i : ${exam.questions}" style="margin-bottom:10px;">
-                <strong th:text="${q.questionText}"></strong>
-                <span class="badge" th:text="${q.type}"></span>
-                <span>(<span th:text="${q.marks}"></span> marks)</span>
-                <div th:if="${q.type.name() == 'MCQ'}" style="font-size:14px;color:#4b5563;">
-                    A) <span th:text="${q.optionA}"></span> &nbsp;
-                    B) <span th:text="${q.optionB}"></span> &nbsp;
-                    C) <span th:text="${q.optionC}"></span> &nbsp;
-                    D) <span th:text="${q.optionD}"></span> &nbsp;
-                    — Correct: <strong th:text="${q.correctOption}"></strong>
+
+    <div class="nav-actions">
+
+        <a th:href="@{/teacher/dashboard}">
+            Dashboard
+        </a>
+
+
+        <form th:action="@{/logout}"
+              method="post"
+              style="display:inline;">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit"
+                    class="nav-logout">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+     ===================================================== -->
+
+<div class="builder-container">
+
+
+    <!-- Back -->
+
+    <a class="back-link"
+       th:href="@{/teacher/dashboard}">
+
+        ← Back to Dashboard
+
+    </a>
+
+
+    <!-- =================================================
+         EXAM OVERVIEW
+         ================================================= -->
+
+    <div class="builder-header-card">
+
+
+        <div class="builder-title-area">
+
+            <div class="builder-icon">
+                📋
+            </div>
+
+            <div>
+
+                <span class="section-label">
+                    EXAM BUILDER
+                </span>
+
+                <h1 th:text="${exam.title}">
+                    Exam Title
+                </h1>
+
+                <p
+                    th:if="${exam.description != null}"
+                    th:text="${exam.description}">
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Status -->
+
+        <div class="builder-status-area">
+
+            <span
+                class="teacher-status published"
+                th:if="${exam.published}">
+
+                ● Published
+
+            </span>
+
+            <span
+                class="teacher-status draft"
+                th:unless="${exam.published}">
+
+                ● Draft
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         EXAM STATISTICS
+         ================================================= -->
+
+    <div class="builder-stats">
+
+
+        <div class="builder-stat">
+
+            <span class="builder-stat-icon">
+                ⏱
+            </span>
+
+            <div>
+
+                <small>
+                    DURATION
+                </small>
+
+                <strong
+                    th:text="${exam.durationMinutes + ' min'}">
+                    30 min
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="builder-stat">
+
+            <span class="builder-stat-icon">
+                📝
+            </span>
+
+            <div>
+
+                <small>
+                    QUESTIONS
+                </small>
+
+                <strong
+                    th:text="${exam.questions.size()}">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <div class="builder-stat">
+
+            <span class="builder-stat-icon">
+                🏆
+            </span>
+
+            <div>
+
+                <small>
+                    TOTAL MARKS
+                </small>
+
+                <strong
+                    th:text="${exam.totalMarks}">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         ERROR
+         ================================================= -->
+
+    <div
+        class="builder-error"
+        th:if="${error}"
+        th:text="${error}">
+
+        Error message
+
+    </div>
+
+
+    <!-- =================================================
+         PUBLISH AREA
+         ================================================= -->
+
+    <div
+        class="publish-card"
+        th:unless="${exam.published}">
+
+        <div>
+
+            <div class="publish-icon">
+                🚀
+            </div>
+
+            <div>
+
+                <strong>
+                    Ready to publish?
+                </strong>
+
+                <p>
+                    Students will be able to see and take this
+                    exam after it is published.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <form
+            th:action="@{/teacher/exams/{id}/publish(id=${exam.id})}"
+            method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button
+                class="btn publish-btn"
+                type="submit">
+
+                Publish Exam
+
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- =================================================
+         PUBLISHED MESSAGE
+         ================================================= -->
+
+    <div
+        class="published-card"
+        th:if="${exam.published}">
+
+        <span>
+            ✓
+        </span>
+
+        <div>
+
+            <strong>
+                This exam is published
+            </strong>
+
+            <p>
+                Students can now access and attempt this exam.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         QUESTIONS
+         ================================================= -->
+
+    <div class="builder-section">
+
+
+        <div class="builder-section-heading">
+
+            <div>
+
+                <span class="section-label">
+                    QUESTION BANK
+                </span>
+
+                <h2>
+                    Exam Questions
+                </h2>
+
+            </div>
+
+            <span
+                class="exam-count"
+                th:text="${exam.questions.size() + ' Questions'}">
+
+                0 Questions
+
+            </span>
+
+        </div>
+
+
+        <!-- Empty state -->
+
+        <div
+            class="builder-empty"
+            th:if="${exam.questions.isEmpty()}">
+
+            <div>
+                📝
+            </div>
+
+            <h3>
+                No questions yet
+            </h3>
+
+            <p>
+                Add MCQ or subjective questions below
+                to build your examination.
+            </p>
+
+        </div>
+
+
+        <!-- Question list -->
+
+        <div
+            class="builder-question-list"
+            th:unless="${exam.questions.isEmpty()}">
+
+
+            <div
+                class="builder-question-card"
+                th:each="q, i : ${exam.questions}">
+
+
+                <!-- Question header -->
+
+                <div class="builder-question-top">
+
+                    <span class="builder-question-number">
+
+                        Q<span th:text="${i.count}">
+                            1
+                        </span>
+
+                    </span>
+
+
+                    <div class="builder-question-meta">
+
+                        <span
+                            class="question-type mcq-type"
+                            th:if="${q.type.name() == 'MCQ'}">
+
+                            MCQ
+
+                        </span>
+
+                        <span
+                            class="question-type subjective-type"
+                            th:if="${q.type.name() == 'SUBJECTIVE'}">
+
+                            Subjective
+
+                        </span>
+
+
+                        <span
+                            class="question-mark-badge"
+                            th:text="${q.marks + ' marks'}">
+
+                            1 mark
+
+                        </span>
+
+                    </div>
+
                 </div>
-            </li>
-        </ol>
-        <p th:if="${exam.questions.isEmpty()}">No questions added yet.</p>
+
+
+                <!-- Question -->
+
+                <h3
+                    class="builder-question-text"
+                    th:text="${q.questionText}">
+
+                    Question text
+
+                </h3>
+
+
+                <!-- MCQ Options -->
+
+                <div
+                    class="builder-options"
+                    th:if="${q.type.name() == 'MCQ'}">
+
+
+                    <div
+                        class="builder-option"
+                        th:classappend="${q.correctOption == 'A'} ? 'correct-option' : ''">
+
+                        <span class="builder-option-letter">
+                            A
+                        </span>
+
+                        <span
+                            th:text="${q.optionA}">
+                            Option A
+                        </span>
+
+                        <span
+                            class="correct-label"
+                            th:if="${q.correctOption == 'A'}">
+
+                            ✓ Correct
+
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="builder-option"
+                        th:classappend="${q.correctOption == 'B'} ? 'correct-option' : ''">
+
+                        <span class="builder-option-letter">
+                            B
+                        </span>
+
+                        <span
+                            th:text="${q.optionB}">
+                            Option B
+                        </span>
+
+                        <span
+                            class="correct-label"
+                            th:if="${q.correctOption == 'B'}">
+
+                            ✓ Correct
+
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="builder-option"
+                        th:classappend="${q.correctOption == 'C'} ? 'correct-option' : ''">
+
+                        <span class="builder-option-letter">
+                            C
+                        </span>
+
+                        <span
+                            th:text="${q.optionC}">
+                            Option C
+                        </span>
+
+                        <span
+                            class="correct-label"
+                            th:if="${q.correctOption == 'C'}">
+
+                            ✓ Correct
+
+                        </span>
+
+                    </div>
+
+
+                    <div
+                        class="builder-option"
+                        th:classappend="${q.correctOption == 'D'} ? 'correct-option' : ''">
+
+                        <span class="builder-option-letter">
+                            D
+                        </span>
+
+                        <span
+                            th:text="${q.optionD}">
+                            Option D
+                        </span>
+
+                        <span
+                            class="correct-label"
+                            th:if="${q.correctOption == 'D'}">
+
+                            ✓ Correct
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Subjective -->
+
+                <div
+                    class="subjective-preview"
+                    th:if="${q.type.name() == 'SUBJECTIVE'}">
+
+                    <span>
+                        ✎
+                    </span>
+
+                    <p>
+                        Subjective answer — evaluated manually
+                        by the teacher.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <div class="card">
-        <h3>Add MCQ Question</h3>
-        <form th:action="@{/teacher/exams/{id}/questions/mcq(id=${exam.id})}" method="post">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <label>Question text</label>
-            <textarea name="text" rows="2" required></textarea>
-            <label>Option A</label><input type="text" name="optionA" required>
-            <label>Option B</label><input type="text" name="optionB" required>
-            <label>Option C</label><input type="text" name="optionC" required>
-            <label>Option D</label><input type="text" name="optionD" required>
-            <label>Correct Option (A/B/C/D)</label><input type="text" name="correctOption" maxlength="1" required>
-            <label>Marks</label><input type="number" name="marks" value="1" min="1" required>
-            <button class="btn" type="submit">Add MCQ</button>
-        </form>
-    </div>
 
-    <div class="card">
-        <h3>Add Subjective Question</h3>
-        <form th:action="@{/teacher/exams/{id}/questions/subjective(id=${exam.id})}" method="post">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <label>Question text</label>
-            <textarea name="text" rows="2" required></textarea>
-            <label>Marks</label><input type="number" name="marks" value="5" min="1" required>
-            <button class="btn" type="submit">Add Subjective Question</button>
-        </form>
+    <!-- =================================================
+         ADD QUESTION SECTION
+         ================================================= -->
+
+    <div class="add-question-section">
+
+
+        <div class="builder-section-heading">
+
+            <div>
+
+                <span class="section-label">
+                    QUESTION CREATION
+                </span>
+
+                <h2>
+                    Add Questions
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="question-creation-grid">
+
+
+            <!-- =========================================
+                 MCQ FORM
+                 ========================================= -->
+
+            <div class="creation-card">
+
+                <div class="creation-header">
+
+                    <div class="creation-icon mcq-icon">
+                        🔘
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Multiple Choice Question
+                        </h3>
+
+                        <p>
+                            Add a question with four options
+                            and one correct answer.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    th:action="@{/teacher/exams/{id}/questions/mcq(id=${exam.id})}"
+                    method="post">
+
+
+                    <input
+                        type="hidden"
+                        th:name="${_csrf.parameterName}"
+                        th:value="${_csrf.token}">
+
+
+                    <div class="builder-form-group">
+
+                        <label>
+                            Question
+                        </label>
+
+                        <textarea
+                            name="text"
+                            rows="3"
+                            placeholder="Enter your question..."
+                            required></textarea>
+
+                    </div>
+
+
+                    <div class="option-input-grid">
+
+                        <div class="builder-form-group">
+
+                            <label>
+                                Option A
+                            </label>
+
+                            <input
+                                type="text"
+                                name="optionA"
+                                placeholder="Option A"
+                                required>
+
+                        </div>
+
+
+                        <div class="builder-form-group">
+
+                            <label>
+                                Option B
+                            </label>
+
+                            <input
+                                type="text"
+                                name="optionB"
+                                placeholder="Option B"
+                                required>
+
+                        </div>
+
+
+                        <div class="builder-form-group">
+
+                            <label>
+                                Option C
+                            </label>
+
+                            <input
+                                type="text"
+                                name="optionC"
+                                placeholder="Option C"
+                                required>
+
+                        </div>
+
+
+                        <div class="builder-form-group">
+
+                            <label>
+                                Option D
+                            </label>
+
+                            <input
+                                type="text"
+                                name="optionD"
+                                placeholder="Option D"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mcq-bottom-row">
+
+                        <div class="builder-form-group">
+
+                            <label>
+                                Correct Option
+                            </label>
+
+                            <select
+                                name="correctOption"
+                                required>
+
+                                <option value="">
+                                    Select correct answer
+                                </option>
+
+                                <option value="A">
+                                    A
+                                </option>
+
+                                <option value="B">
+                                    B
+                                </option>
+
+                                <option value="C">
+                                    C
+                                </option>
+
+                                <option value="D">
+                                    D
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="builder-form-group">
+
+                            <label>
+                                Marks
+                            </label>
+
+                            <input
+                                type="number"
+                                name="marks"
+                                value="1"
+                                min="1"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        class="btn add-question-btn"
+                        type="submit">
+
+                        + Add MCQ
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- =========================================
+                 SUBJECTIVE FORM
+                 ========================================= -->
+
+            <div class="creation-card">
+
+                <div class="creation-header">
+
+                    <div class="creation-icon subjective-icon">
+                        ✎
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Subjective Question
+                        </h3>
+
+                        <p>
+                            Add a question that requires
+                            a written answer.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    th:action="@{/teacher/exams/{id}/questions/subjective(id=${exam.id})}"
+                    method="post">
+
+
+                    <input
+                        type="hidden"
+                        th:name="${_csrf.parameterName}"
+                        th:value="${_csrf.token}">
+
+
+                    <div class="builder-form-group">
+
+                        <label>
+                            Question
+                        </label>
+
+                        <textarea
+                            name="text"
+                            rows="5"
+                            placeholder="Enter your question..."
+                            required></textarea>
+
+                    </div>
+
+
+                    <div class="builder-form-group">
+
+                        <label>
+                            Marks
+                        </label>
+
+                        <input
+                            type="number"
+                            name="marks"
+                            value="5"
+                            min="1"
+                            required>
+
+                    </div>
+
+
+                    <button
+                        class="btn add-question-btn subjective-add-btn"
+                        type="submit">
+
+                        + Add Subjective
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
     </div>
 
 </div>
+
 </body>
+
 </html>

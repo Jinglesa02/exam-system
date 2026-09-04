@@ -1,32 +1,291 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Results</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="'Results - ' + ${exam.title}">Results</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
-<div class="navbar">
-    <strong>Exam System — Teacher</strong>
-    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
-</div>
-<div class="container">
-    <div class="card">
-        <h2 th:text="'Results: ' + ${exam.title}"></h2>
-        <table>
-            <tr><th>Student</th><th>Status</th><th>Marks</th><th></th></tr>
-            <tr th:each="a : ${attempts}">
-                <td th:text="${a.student.fullName}"></td>
-                <td th:text="${a.status}"></td>
-                <td th:text="${a.totalMarksObtained} + ' / ' + ${exam.totalMarks}"></td>
-                <td>
-                    <a th:href="@{/teacher/attempts/{id}/grade(id=${a.id})}"
-                       th:if="${a.status.name() == 'SUBMITTED'}">Grade subjective answers</a>
-                </td>
-            </tr>
-        </table>
-        <p th:if="${attempts.isEmpty()}">No student has attempted this exam yet.</p>
+
+<body class="results-page">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar results-navbar">
+
+    <div class="nav-brand">
+        <div class="nav-logo">E</div>
+
+        <div>
+            <strong>Exam System</strong>
+            <span>Teacher Portal</span>
+        </div>
     </div>
-</div>
+
+    <div class="nav-actions">
+
+        <a th:href="@{/teacher/dashboard}" class="nav-link">
+            Dashboard
+        </a>
+
+        <form th:action="@{/logout}" method="post" class="logout-form">
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="nav-logout">
+                Logout
+            </button>
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= MAIN CONTENT ================= -->
+<main class="results-container">
+
+    <!-- Back -->
+    <a th:href="@{/teacher/dashboard}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+
+    <!-- ================= HEADER ================= -->
+    <section class="results-header-card">
+
+        <div class="results-header-content">
+
+            <div class="results-icon">
+                📊
+            </div>
+
+            <div>
+                <p class="section-label">EXAM RESULTS</p>
+
+                <h1 th:text="${exam.title}">
+                    Exam Results
+                </h1>
+
+                <p th:if="${exam.description != null}"
+                   th:text="${exam.description}">
+                    Exam description
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= STATS ================= -->
+    <section class="results-stats">
+
+        <div class="result-stat-card">
+
+            <div class="stat-icon">
+                👥
+            </div>
+
+            <div>
+                <span class="stat-label">Total Attempts</span>
+
+                <strong th:text="${attempts.size()}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="result-stat-card">
+
+            <div class="stat-icon">
+                📝
+            </div>
+
+            <div>
+                <span class="stat-label">Total Questions</span>
+
+                <strong th:text="${exam.questions.size()}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="result-stat-card">
+
+            <div class="stat-icon">
+                🎯
+            </div>
+
+            <div>
+                <span class="stat-label">Maximum Marks</span>
+
+                <strong th:text="${exam.totalMarks}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= RESULTS TABLE ================= -->
+    <section class="results-card">
+
+        <div class="results-card-header">
+
+            <div>
+                <h2>Student Attempts</h2>
+
+                <p>
+                    View student performance and grade subjective answers.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- Table -->
+        <div class="table-wrapper">
+
+            <table class="results-table">
+
+                <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Marks</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+
+                <tbody>
+
+                <tr th:each="a : ${attempts}">
+
+                    <!-- Student -->
+                    <td>
+
+                        <div class="student-cell">
+
+                            <div class="student-avatar"
+                                 th:text="${#strings.substring(a.student.fullName, 0, 1).toUpperCase()}">
+                                S
+                            </div>
+
+                            <div class="student-info">
+
+                                <strong th:text="${a.student.fullName}">
+                                    Student Name
+                                </strong>
+
+                                <span>
+                                    Student
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- Status -->
+                    <td>
+
+                        <span class="status-badge"
+                              th:classappend="${a.status.name() == 'EVALUATED'} ? ' status-evaluated' :
+                                              (${a.status.name() == 'SUBMITTED'} ? ' status-submitted' :
+                                              ' status-progress')"
+                              th:text="${a.status}">
+                            SUBMITTED
+                        </span>
+
+                    </td>
+
+
+                    <!-- Marks -->
+                    <td>
+
+                        <div class="marks-cell">
+
+                            <strong th:text="${a.totalMarksObtained}">
+                                0
+                            </strong>
+
+                            <span th:text="' / ' + ${exam.totalMarks}">
+                                / 100
+                            </span>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- Action -->
+                    <td>
+
+                        <a th:href="@{/teacher/attempts/{id}/grade(id=${a.id})}"
+                           th:if="${a.status.name() == 'SUBMITTED'}"
+                           class="grade-button">
+                            Grade Answers →
+                        </a>
+
+                        <span th:if="${a.status.name() == 'EVALUATED'}"
+                              class="evaluated-label">
+                            ✓ Evaluated
+                        </span>
+
+                        <span th:if="${a.status.name() == 'IN_PROGRESS'}"
+                              class="pending-label">
+                            In Progress
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- ================= EMPTY STATE ================= -->
+        <div class="empty-results"
+             th:if="${attempts.isEmpty()}">
+
+            <div class="empty-results-icon">
+                📋
+            </div>
+
+            <h3>No Attempts Yet</h3>
+
+            <p>
+                No student has attempted this exam yet.
+                Results will appear here once students submit the exam.
+            </p>
+
+            <a th:href="@{/teacher/dashboard}"
+               class="btn btn-primary">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
 </body>
 </html>

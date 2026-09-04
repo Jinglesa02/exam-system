@@ -1,36 +1,319 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Result</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Exam Result - Online Examination System</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="result-page">
+
+
+<!-- =====================================================
+     NAVBAR
+     ===================================================== -->
+
 <div class="navbar">
-    <strong>Exam System — Student</strong>
-    <div><a th:href="@{/student/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
-</div>
-<div class="container">
-    <div class="card">
-        <h2 th:text="${attempt.exam.title}"></h2>
-        <p>Status: <span class="badge" th:text="${attempt.status}"></span></p>
 
-        <p th:if="${attempt.status.name() == 'SUBMITTED'}" style="color:#92400e;">
-            Your MCQ score is shown below. Subjective answers are pending review by your teacher —
-            final total will update once grading is complete.
-        </p>
+    <div class="nav-brand">
 
-        <h3 th:text="'Score: ' + ${attempt.totalMarksObtained} + ' / ' + ${attempt.exam.totalMarks}"></h3>
+        <span class="nav-logo">
+            🎓
+        </span>
 
-        <table>
-            <tr><th>Question</th><th>Your Answer</th><th>Marks</th></tr>
-            <tr th:each="a : ${attempt.answers}">
-                <td th:text="${a.question.questionText}"></td>
-                <td th:text="${a.responseText}"></td>
-                <td th:text="${a.marksObtained != null ? a.marksObtained : 'Pending'}"></td>
-            </tr>
-        </table>
+        <div>
+            <strong>
+                Online Examination System
+            </strong>
+
+            <small>
+                Student Portal
+            </small>
+        </div>
+
     </div>
+
+
+    <div class="nav-actions">
+
+        <a th:href="@{/student/dashboard}">
+            Dashboard
+        </a>
+
+        <form th:action="@{/logout}"
+              method="post"
+              style="display:inline;">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit"
+                    class="nav-logout">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
 </div>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+     ===================================================== -->
+
+<div class="result-container">
+
+
+    <!-- Back -->
+
+    <a class="back-link"
+       th:href="@{/student/dashboard}">
+
+        ← Back to Dashboard
+
+    </a>
+
+
+    <!-- =================================================
+         RESULT HEADER
+         ================================================= -->
+
+    <div class="result-header-card">
+
+        <div>
+
+            <span class="result-label">
+                EXAM RESULT
+            </span>
+
+            <h1 th:text="${attempt.exam.title}">
+                Exam Title
+            </h1>
+
+            <p>
+                Your examination result and answer summary
+            </p>
+
+        </div>
+
+
+        <div class="result-status">
+
+            <span class="status-label">
+                STATUS
+            </span>
+
+            <span class="badge"
+                  th:text="${attempt.status}">
+                SUBMITTED
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         SCORE CARD
+         ================================================= -->
+
+    <div class="score-card">
+
+        <div class="score-icon">
+            🏆
+        </div>
+
+
+        <div class="score-content">
+
+            <span>
+                YOUR SCORE
+            </span>
+
+            <strong
+                th:text="${attempt.totalMarksObtained}">
+                0
+            </strong>
+
+            <small>
+                out of
+                <span th:text="${attempt.exam.totalMarks}">
+                    0
+                </span>
+                marks
+            </small>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         PENDING NOTICE
+         ================================================= -->
+
+    <div
+        class="pending-notice"
+        th:if="${attempt.status.name() == 'SUBMITTED'}">
+
+        <div class="notice-icon">
+            ⏳
+        </div>
+
+        <div>
+
+            <strong>
+                Subjective answers are pending review
+            </strong>
+
+            <p>
+                Your MCQ score is included above.
+                Your teacher still needs to evaluate the
+                subjective answers. Your final score will
+                be updated after grading is completed.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         ANSWER SUMMARY
+         ================================================= -->
+
+    <div class="result-section">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="result-label">
+                    ANSWER SUMMARY
+                </span>
+
+                <h2>
+                    Your Responses
+                </h2>
+
+            </div>
+
+            <span
+                class="answer-count"
+                th:text="${attempt.answers.size() + ' Answers'}">
+                0 Answers
+            </span>
+
+        </div>
+
+
+        <!-- =================================================
+             ANSWER CARDS
+             ================================================= -->
+
+        <div class="answer-list">
+
+            <div
+                class="answer-card"
+                th:each="a, i : ${attempt.answers}">
+
+
+                <!-- Question -->
+
+                <div class="answer-question">
+
+                    <span class="answer-number">
+
+                        Q<span th:text="${i.count}">
+                            1
+                        </span>
+
+                    </span>
+
+                    <span
+                        class="answer-marks"
+                        th:text="${a.marksObtained != null
+                            ? a.marksObtained + ' marks'
+                            : 'Pending'}">
+
+                        Pending
+
+                    </span>
+
+                </div>
+
+
+                <h3
+                    th:text="${a.question.questionText}">
+
+                    Question
+
+                </h3>
+
+
+                <!-- Student answer -->
+
+                <div class="your-answer">
+
+                    <span>
+                        YOUR ANSWER
+                    </span>
+
+                    <p
+                        th:if="${a.responseText != null
+                            and !a.responseText.isEmpty()}"
+                        th:text="${a.responseText}">
+
+                        Answer
+
+                    </p>
+
+                    <p
+                        class="no-answer"
+                        th:if="${a.responseText == null
+                            or a.responseText.isEmpty()}">
+
+                        No answer provided
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         BOTTOM ACTIONS
+         ================================================= -->
+
+    <div class="result-actions">
+
+        <a class="btn"
+           th:href="@{/student/dashboard}">
+
+            ← Return to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+
 </body>
+
 </html>

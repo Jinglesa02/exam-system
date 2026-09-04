@@ -1,74 +1,550 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title th:text="${exam.title}">Exam</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${exam.title} + ' - Exam Portal'">
+        Exam
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
 </head>
-<body>
-<div class="navbar">
-    <strong th:text="${exam.title}">Exam</strong>
-    <div id="timer">--:--</div>
-</div>
-<div class="container">
-    <form id="examForm" th:action="@{/student/attempts/{id}/submit(id=${attempt.id})}" method="post">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
 
-        <div class="card" th:each="q, i : ${exam.questions}">
-            <p><strong th:text="${i.count} + '. ' + ${q.questionText}"></strong>
-               <span style="font-size:12px;color:#6b7280;">(<span th:text="${q.marks}"></span> marks)</span></p>
+<body class="exam-page">
 
-            <div th:if="${q.type.name() == 'MCQ'}">
-                <label><input type="radio" th:name="'q_' + ${q.id}" value="A"> A) <span th:text="${q.optionA}"></span></label><br>
-                <label><input type="radio" th:name="'q_' + ${q.id}" value="B"> B) <span th:text="${q.optionB}"></span></label><br>
-                <label><input type="radio" th:name="'q_' + ${q.id}" value="C"> C) <span th:text="${q.optionC}"></span></label><br>
-                <label><input type="radio" th:name="'q_' + ${q.id}" value="D"> D) <span th:text="${q.optionD}"></span></label>
-            </div>
 
-            <div th:if="${q.type.name() == 'SUBJECTIVE'}">
-                <textarea th:name="'q_' + ${q.id}" rows="4" placeholder="Type your answer..."></textarea>
-            </div>
+<!-- =====================================================
+     EXAM NAVBAR
+     ===================================================== -->
+
+<div class="exam-navbar">
+
+    <div class="exam-brand">
+
+        <span class="exam-brand-icon">
+            🎓
+        </span>
+
+        <div>
+
+            <strong th:text="${exam.title}">
+                Exam
+            </strong>
+
+            <small>
+                Online Examination
+            </small>
+
         </div>
 
-        <button class="btn" type="submit" onclick="return confirm('Submit exam? This cannot be undone.');">
-            Submit Exam
-        </button>
-    </form>
+    </div>
+
+
+    <!-- Timer -->
+
+    <div class="exam-timer">
+
+        <span class="timer-icon">
+            ⏱
+        </span>
+
+        <div>
+
+            <small>
+                Time Remaining
+            </small>
+
+            <div id="timer">
+                --:--
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
+
+<!-- =====================================================
+     MAIN EXAM AREA
+     ===================================================== -->
+
+<div class="exam-container">
+
+
+    <!-- Exam information -->
+
+    <div class="exam-header-card">
+
+        <div>
+
+            <span class="exam-label">
+                EXAMINATION
+            </span>
+
+            <h1 th:text="${exam.title}">
+                Exam Title
+            </h1>
+
+            <p
+                th:if="${exam.description != null}"
+                th:text="${exam.description}">
+            </p>
+
+        </div>
+
+
+        <div class="exam-summary">
+
+            <div>
+
+                <span>
+                    Questions
+                </span>
+
+                <strong
+                    th:text="${exam.questions.size()}">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Total Marks
+                </span>
+
+                <strong
+                    th:text="${exam.totalMarks}">
+                    0
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Duration
+                </span>
+
+                <strong
+                    th:text="${exam.durationMinutes + ' min'}">
+                    30 min
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         EXAM FORM
+         ================================================= -->
+
+    <form id="examForm"
+          th:action="@{/student/attempts/{id}/submit(id=${attempt.id})}"
+          method="post">
+
+
+        <!-- CSRF -->
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+
+        <!-- =================================================
+             QUESTIONS
+             ================================================= -->
+
+        <div
+            class="question-card"
+            th:each="q, i : ${exam.questions}">
+
+
+            <!-- Question header -->
+
+            <div class="question-header">
+
+                <span class="question-number">
+
+                    Question
+                    <span th:text="${i.count}">
+                        1
+                    </span>
+
+                </span>
+
+
+                <span class="question-marks">
+
+                    <span th:text="${q.marks}">
+                        1
+                    </span>
+
+                    marks
+
+                </span>
+
+            </div>
+
+
+            <!-- Question text -->
+
+            <h2
+                class="question-text"
+                th:text="${q.questionText}">
+
+                Question goes here?
+
+            </h2>
+
+
+            <!-- =================================================
+                 MCQ OPTIONS
+                 ================================================= -->
+
+            <div
+                th:if="${q.type.name() == 'MCQ'}"
+                class="options">
+
+
+                <!-- Option A -->
+
+                <label class="option">
+
+                    <input
+                        type="radio"
+                        th:name="'q_' + ${q.id}"
+                        value="A">
+
+                    <span class="option-letter">
+                        A
+                    </span>
+
+                    <span
+                        class="option-text"
+                        th:text="${q.optionA}">
+                        Option A
+                    </span>
+
+                </label>
+
+
+                <!-- Option B -->
+
+                <label class="option">
+
+                    <input
+                        type="radio"
+                        th:name="'q_' + ${q.id}"
+                        value="B">
+
+                    <span class="option-letter">
+                        B
+                    </span>
+
+                    <span
+                        class="option-text"
+                        th:text="${q.optionB}">
+                        Option B
+                    </span>
+
+                </label>
+
+
+                <!-- Option C -->
+
+                <label class="option">
+
+                    <input
+                        type="radio"
+                        th:name="'q_' + ${q.id}"
+                        value="C">
+
+                    <span class="option-letter">
+                        C
+                    </span>
+
+                    <span
+                        class="option-text"
+                        th:text="${q.optionC}">
+                        Option C
+                    </span>
+
+                </label>
+
+
+                <!-- Option D -->
+
+                <label class="option">
+
+                    <input
+                        type="radio"
+                        th:name="'q_' + ${q.id}"
+                        value="D">
+
+                    <span class="option-letter">
+                        D
+                    </span>
+
+                    <span
+                        class="option-text"
+                        th:text="${q.optionD}">
+                        Option D
+                    </span>
+
+                </label>
+
+            </div>
+
+
+            <!-- =================================================
+                 SUBJECTIVE QUESTION
+                 ================================================= -->
+
+            <div
+                th:if="${q.type.name() == 'SUBJECTIVE'}"
+                class="subjective-answer">
+
+                <label>
+                    Your Answer
+                </label>
+
+                <textarea
+                    th:name="'q_' + ${q.id}"
+                    rows="7"
+                    placeholder="Type your answer here...">
+                </textarea>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             SUBMIT AREA
+             ================================================= -->
+
+        <div class="exam-submit-card">
+
+            <div>
+
+                <strong>
+                    Ready to submit?
+                </strong>
+
+                <p>
+                    Make sure you have answered all the questions
+                    before submitting.
+                </p>
+
+            </div>
+
+
+            <button
+                class="btn exam-submit-btn"
+                type="submit"
+                id="submitButton"
+                onclick="return confirm('Submit exam? This cannot be undone.');">
+
+                Submit Exam
+
+                <span>
+                    ✓
+                </span>
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- =====================================================
+     TIMER JAVASCRIPT
+     ===================================================== -->
+
 <script th:inline="javascript">
-    // Timer is calculated server-side from startedAt + durationMinutes so a page
-    // refresh (or closing the tab) can't extend the student's time.
-    const startedAt = /*[[${attempt.startedAt}]]*/ null;
-    const durationMinutes = /*[[${exam.durationMinutes}]]*/ 30;
 
-    const startTime = new Date(startedAt).getTime();
-    const endTime = startTime + durationMinutes * 60 * 1000;
+    /*
+     * Exam attempt start time.
+     */
+    const startedAt =
+        /*[[${#temporals.format(attempt.startedAt, 'yyyy-MM-dd HH:mm:ss')}]]*/
+        null;
 
-    const timerEl = document.getElementById('timer');
 
+    /*
+     * Exam duration.
+     */
+    const durationMinutes =
+        /*[[${exam.durationMinutes}]]*/
+        30;
+
+
+    /*
+     * Convert the stored start time to JavaScript time.
+     */
+    const startTime =
+        new Date(
+            startedAt.replace(' ', 'T')
+        ).getTime();
+
+
+    /*
+     * Calculate exam end time.
+     */
+    const endTime =
+        startTime +
+        durationMinutes * 60 * 1000;
+
+
+    const timerEl =
+        document.getElementById('timer');
+
+    const examForm =
+        document.getElementById('examForm');
+
+    const submitButton =
+        document.getElementById('submitButton');
+
+
+    let submitted = false;
+
+
+    /*
+     * Update timer.
+     */
     function tick() {
-        const remainingMs = endTime - Date.now();
-        if (remainingMs <= 0) {
-            timerEl.textContent = "00:00";
-            document.getElementById('examForm').submit(); // auto-submit when time is up
+
+        if (submitted) {
             return;
         }
-        const totalSeconds = Math.floor(remainingMs / 1000);
-        const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
-        const secs = String(totalSeconds % 60).padStart(2, '0');
-        timerEl.textContent = mins + ":" + secs;
+
+
+        const remainingMs =
+            endTime - Date.now();
+
+
+        /*
+         * Time expired.
+         */
+        if (remainingMs <= 0) {
+
+            timerEl.textContent = "00:00";
+
+            submitted = true;
+
+            clearInterval(timerInterval);
+
+            examForm.submit();
+
+            return;
+        }
+
+
+        const totalSeconds =
+            Math.floor(
+                remainingMs / 1000
+            );
+
+
+        const minutes =
+            String(
+                Math.floor(
+                    totalSeconds / 60
+                )
+            ).padStart(2, '0');
+
+
+        const seconds =
+            String(
+                totalSeconds % 60
+            ).padStart(2, '0');
+
+
+        timerEl.textContent =
+            minutes + ":" + seconds;
+
     }
 
-    tick();
-    setInterval(tick, 1000);
 
-    // Basic anti-cheat signal: warn (and could log) if the student switches tabs.
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
-            console.warn('Tab switch detected during exam.');
+    /*
+     * Start timer immediately.
+     */
+    tick();
+
+
+    /*
+     * Update every second.
+     */
+    const timerInterval =
+        setInterval(
+            tick,
+            1000
+        );
+
+
+    /*
+     * Prevent double submission.
+     */
+    examForm.addEventListener(
+        'submit',
+        function () {
+
+            if (submitted) {
+                return;
+            }
+
+            submitted = true;
+
+            clearInterval(timerInterval);
+
+            if (submitButton) {
+
+                submitButton.disabled = true;
+
+            }
+
         }
-    });
+    );
+
+
+    /*
+     * Tab switching warning.
+     *
+     * Switching tabs DOES NOT submit the exam.
+     */
+    document.addEventListener(
+        'visibilitychange',
+        function () {
+
+            if (document.hidden) {
+
+                console.warn(
+                    'Tab switch detected during exam.'
+                );
+
+            }
+
+        }
+    );
+
 </script>
+
 </body>
+
 </html>

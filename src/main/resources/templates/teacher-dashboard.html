@@ -1,36 +1,395 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Teacher Dashboard</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Teacher Dashboard - Online Examination System</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="dashboard-page">
+
+
+<!-- =====================================================
+     NAVBAR
+     ===================================================== -->
+
 <div class="navbar">
-    <strong>Exam System — Teacher</strong>
-    <div><a th:href="@{/teacher/exams/new}">+ New Exam</a><a th:href="@{/logout}">Logout</a></div>
-</div>
-<div class="container">
-    <div class="card">
-        <h2>My Exams</h2>
-        <table>
-            <tr><th>Title</th><th>Duration</th><th>Questions</th><th>Status</th><th></th></tr>
-            <tr th:each="exam : ${exams}">
-                <td th:text="${exam.title}"></td>
-                <td th:text="${exam.durationMinutes} + ' min'"></td>
-                <td th:text="${exam.questions.size()}"></td>
-                <td>
-                    <span class="badge" th:if="${exam.published}">Published</span>
-                    <span class="badge" style="background:#fef3c7;color:#92400e;" th:unless="${exam.published}">Draft</span>
-                </td>
-                <td>
-                    <a th:href="@{/teacher/exams/{id}(id=${exam.id})}">Manage</a> |
-                    <a th:href="@{/teacher/exams/{id}/results(id=${exam.id})}">Results</a>
-                </td>
-            </tr>
-        </table>
-        <p th:if="${exams.isEmpty()}">You haven't created any exams yet.</p>
+
+    <div class="nav-brand">
+
+        <span class="nav-logo">
+            🎓
+        </span>
+
+        <div>
+
+            <strong>
+                Online Examination System
+            </strong>
+
+            <small>
+                Teacher Portal
+            </small>
+
+        </div>
+
     </div>
+
+
+    <div class="nav-actions">
+
+        <a class="teacher-new-exam"
+           th:href="@{/teacher/exams/new}">
+
+            + New Exam
+
+        </a>
+
+
+        <form th:action="@{/logout}"
+              method="post"
+              style="display:inline;">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit"
+                    class="nav-logout">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
 </div>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+     ===================================================== -->
+
+<div class="container teacher-container">
+
+
+    <!-- =================================================
+         WELCOME
+         ================================================= -->
+
+    <div class="dashboard-welcome">
+
+        <div>
+
+            <span class="welcome-label">
+                TEACHER DASHBOARD
+            </span>
+
+            <h1>
+                Manage Your Exams
+            </h1>
+
+            <p>
+                Create, manage and monitor your examinations
+                from one place.
+            </p>
+
+        </div>
+
+
+        <a class="btn"
+           th:href="@{/teacher/exams/new}">
+
+            + Create New Exam
+
+        </a>
+
+    </div>
+
+
+    <!-- =================================================
+         STATISTICS
+         ================================================= -->
+
+    <div class="stats">
+
+
+        <!-- Total Exams -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📝
+            </div>
+
+            <div>
+
+                <span>
+                    Total Exams
+                </span>
+
+                <strong
+                    th:text="${exams.size()}">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- Published -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🌐
+            </div>
+
+            <div>
+
+                <span>
+                    Published
+                </span>
+
+                <strong
+                    th:text="${exams.?[published].size()}">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- Drafts -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📄
+            </div>
+
+            <div>
+
+                <span>
+                    Drafts
+                </span>
+
+                <strong
+                    th:text="${exams.?[!published].size()}">
+                    0
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         EXAMS SECTION
+         ================================================= -->
+
+    <div class="teacher-section-heading">
+
+        <div>
+
+            <span class="section-label">
+                EXAM MANAGEMENT
+            </span>
+
+            <h2>
+                My Exams
+            </h2>
+
+        </div>
+
+
+        <span class="exam-count"
+              th:text="${exams.size() + ' Exams'}">
+
+            0 Exams
+
+        </span>
+
+    </div>
+
+
+    <!-- =================================================
+         EMPTY STATE
+         ================================================= -->
+
+    <div class="empty-state teacher-empty"
+         th:if="${exams.isEmpty()}">
+
+        <div class="empty-icon">
+            📝
+        </div>
+
+        <h3>
+            No exams created yet
+        </h3>
+
+        <p>
+            Create your first exam to start conducting
+            online examinations.
+        </p>
+
+        <a class="btn"
+           th:href="@{/teacher/exams/new}">
+
+            + Create Your First Exam
+
+        </a>
+
+    </div>
+
+
+    <!-- =================================================
+         EXAM GRID
+         ================================================= -->
+
+    <div class="teacher-exam-grid"
+         th:unless="${exams.isEmpty()}">
+
+
+        <div class="teacher-exam-card"
+             th:each="exam : ${exams}">
+
+
+            <!-- Card Header -->
+
+            <div class="teacher-exam-top">
+
+                <div class="teacher-exam-icon">
+                    📋
+                </div>
+
+
+                <div>
+
+                    <span class="teacher-status published"
+                          th:if="${exam.published}">
+
+                        ● Published
+
+                    </span>
+
+                    <span class="teacher-status draft"
+                          th:unless="${exam.published}">
+
+                        ● Draft
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Title -->
+
+            <h3 th:text="${exam.title}">
+                Exam Title
+            </h3>
+
+
+            <!-- Description -->
+
+            <p class="teacher-exam-description"
+               th:if="${exam.description != null}"
+               th:text="${exam.description}">
+            </p>
+
+
+            <!-- Exam information -->
+
+            <div class="teacher-exam-info">
+
+
+                <div>
+
+                    <span>
+                        QUESTIONS
+                    </span>
+
+                    <strong
+                        th:text="${exam.questions.size()}">
+                        0
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        DURATION
+                    </span>
+
+                    <strong
+                        th:text="${exam.durationMinutes + ' min'}">
+                        30 min
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        MARKS
+                    </span>
+
+                    <strong
+                        th:text="${exam.totalMarks}">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Actions -->
+
+            <div class="teacher-exam-actions">
+
+                <a class="teacher-manage-btn"
+                   th:href="@{/teacher/exams/{id}(id=${exam.id})}">
+
+                    Manage Exam
+                    <span>→</span>
+
+                </a>
+
+
+                <a class="teacher-results-btn"
+                   th:href="@{/teacher/exams/{id}/results(id=${exam.id})}">
+
+                    View Results
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
 </body>
+
 </html>

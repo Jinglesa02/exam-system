@@ -1,49 +1,443 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Student Dashboard</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard - Exam Portal</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
 </head>
+
 <body>
+
+<!-- =====================================================
+     NAVBAR
+     ===================================================== -->
+
 <div class="navbar">
-    <strong>Exam System — Student</strong>
+
     <div>
-        <form th:action="@{/logout}" method="post" style="display:inline;">
-        <button type="submit" class="btn">Logout</button>
-        </form>
+        <strong>🎓 Exam Portal</strong>
     </div>
+
+    <div>
+
+        <span style="color:#6b7280; font-size:14px; margin-right:18px;">
+            Student
+        </span>
+
+        <form th:action="@{/logout}"
+              method="post"
+              style="display:inline;">
+
+            <button
+                type="submit"
+                class="btn btn-secondary">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
 </div>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+     ===================================================== -->
+
 <div class="container">
 
-    <div class="card">
-        <h2>Available Exams</h2>
-        <table>
-            <tr><th>Title</th><th>Duration</th><th>Total Marks</th><th></th></tr>
-            <tr th:each="exam : ${exams}">
-                <td th:text="${exam.title}"></td>
-                <td th:text="${exam.durationMinutes} + ' min'"></td>
-                <td th:text="${exam.totalMarks}"></td>
-                <td><a class="btn" th:href="@{/student/exams/{id}/take(id=${exam.id})}">Start</a></td>
-            </tr>
-        </table>
-        <p th:if="${exams.isEmpty()}">No exams are currently published.</p>
+
+    <!-- Welcome section -->
+
+    <div class="dashboard-welcome">
+
+        <div>
+
+            <p class="welcome-label">
+                STUDENT DASHBOARD
+            </p>
+
+            <h1>
+                Welcome back! 👋
+            </h1>
+
+            <p>
+                Choose an exam below and test your knowledge.
+            </p>
+
+        </div>
+
     </div>
 
-    <div class="card">
-        <h2>My Attempts</h2>
-        <table>
-            <tr><th>Exam</th><th>Status</th><th>Marks</th><th></th></tr>
-            <tr th:each="a : ${myAttempts}">
-                <td th:text="${a.exam.title}"></td>
-                <td th:text="${a.status}"></td>
-                <td th:text="${a.totalMarksObtained} + ' / ' + ${a.exam.totalMarks}"></td>
-                <td><a th:href="@{/student/attempts/{id}/result(id=${a.id})}">View</a></td>
-            </tr>
-        </table>
-        <p th:if="${myAttempts.isEmpty()}">You haven't attempted any exams yet.</p>
+
+    <!-- =================================================
+         STATISTICS
+         ================================================= -->
+
+    <div class="stats">
+
+
+        <!-- Available exams -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📝
+            </div>
+
+            <h3 th:text="${exams.size()}">
+                0
+            </h3>
+
+            <p>
+                Available Exams
+            </p>
+
+        </div>
+
+
+        <!-- Attempts -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                📊
+            </div>
+
+            <h3 th:text="${myAttempts.size()}">
+                0
+            </h3>
+
+            <p>
+                My Attempts
+            </p>
+
+        </div>
+
+
+        <!-- Completed -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                🏆
+            </div>
+
+            <h3
+                th:text="${myAttempts.?[status.name() == 'SUBMITTED' or status.name() == 'EVALUATED'].size()}">
+
+                0
+
+            </h3>
+
+            <p>
+                Completed Exams
+            </p>
+
+        </div>
+
     </div>
+
+
+    <!-- =================================================
+         AVAILABLE EXAMS
+         ================================================= -->
+
+    <div class="section-heading">
+
+        <div>
+
+            <h2>
+                Available Exams
+            </h2>
+
+            <p>
+                Exams currently available for you to attempt.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Exams -->
+
+    <div
+        th:if="${!exams.isEmpty()}"
+        class="exam-grid">
+
+
+        <div
+            class="exam-card"
+            th:each="exam : ${exams}">
+
+            <div class="exam-card-top">
+
+                <div class="exam-icon">
+                    📝
+                </div>
+
+                <span class="badge">
+                    Published
+                </span>
+
+            </div>
+
+
+            <h3
+                th:text="${exam.title}">
+
+                Exam Title
+
+            </h3>
+
+
+            <p
+                class="exam-description"
+                th:text="${exam.description != null && !exam.description.isEmpty()
+                    ? exam.description
+                    : 'Test your knowledge with this examination.'}">
+
+                Test your knowledge.
+
+            </p>
+
+
+            <div class="exam-info">
+
+                <div>
+
+                    <span class="info-label">
+                        Duration
+                    </span>
+
+                    <strong
+                        th:text="${exam.durationMinutes + ' min'}">
+
+                        30 min
+
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span class="info-label">
+                        Total Marks
+                    </span>
+
+                    <strong
+                        th:text="${exam.totalMarks}">
+
+                        100
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <a
+                class="btn exam-start-btn"
+                th:href="@{/student/exams/{id}/take(id=${exam.id})}">
+
+                Start Exam
+
+                <span>→</span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Empty exams -->
+
+    <div
+        th:if="${exams.isEmpty()}"
+        class="empty-state card">
+
+        <div class="empty-icon">
+            📚
+        </div>
+
+        <h3>
+            No exams available
+        </h3>
+
+        <p>
+            There are currently no published exams.
+            Please check again later.
+        </p>
+
+    </div>
+
+
+    <!-- =================================================
+         MY ATTEMPTS
+         ================================================= -->
+
+    <div class="section-heading attempts-heading">
+
+        <div>
+
+            <h2>
+                My Attempts
+            </h2>
+
+            <p>
+                Review your previous examination attempts.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- Attempts table -->
+
+    <div
+        th:if="${!myAttempts.isEmpty()}"
+        class="table-container">
+
+        <table>
+
+            <thead>
+
+            <tr>
+
+                <th>
+                    Exam
+                </th>
+
+                <th>
+                    Status
+                </th>
+
+                <th>
+                    Marks
+                </th>
+
+                <th>
+                    Action
+                </th>
+
+            </tr>
+
+            </thead>
+
+
+            <tbody>
+
+            <tr th:each="a : ${myAttempts}">
+
+                <td>
+
+                    <strong
+                        th:text="${a.exam.title}">
+
+                        Exam
+
+                    </strong>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="badge"
+                        th:classappend="${a.status.name() == 'EVALUATED'
+                            ? ' badge-success'
+                            : (a.status.name() == 'SUBMITTED'
+                                ? ' badge-warning'
+                                : '')}"
+                        th:text="${a.status}">
+
+                        SUBMITTED
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        th:if="${a.totalMarksObtained != null}"
+                        th:text="${a.totalMarksObtained + ' / ' + a.exam.totalMarks}">
+
+                        0 / 100
+
+                    </span>
+
+                    <span
+                        th:if="${a.totalMarksObtained == null}">
+
+                        Not evaluated
+
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <a
+                        th:href="@{/student/attempts/{id}/result(id=${a.id})}"
+                        class="table-action">
+
+                        View Result →
+
+                    </a>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Empty attempts -->
+
+    <div
+        th:if="${myAttempts.isEmpty()}"
+        class="empty-state card">
+
+        <div class="empty-icon">
+            📊
+        </div>
+
+        <h3>
+            No attempts yet
+        </h3>
+
+        <p>
+            Once you complete an exam, your attempts will appear here.
+        </p>
+
+    </div>
+
 
 </div>
+
 </body>
+
 </html>

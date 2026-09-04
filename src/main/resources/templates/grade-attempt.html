@@ -1,41 +1,318 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Grade Attempt</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
-<div class="navbar">
-    <strong>Exam System — Teacher</strong>
-    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
-</div>
-<div class="container">
-    <div class="card">
-        <h2 th:text="'Grading: ' + ${attempt.student.fullName} + ' — ' + ${attempt.exam.title}"></h2>
 
-        <div th:each="ans : ${attempt.answers}" style="margin-bottom:18px;border-bottom:1px solid #eee;padding-bottom:14px;">
-            <p><strong th:text="${ans.question.questionText}"></strong>
-               <span class="badge" th:text="${ans.question.type}"></span>
-               (max <span th:text="${ans.question.marks}"></span> marks)</p>
-            <p>Student's answer: <em th:text="${ans.responseText}"></em></p>
+<body class="grading-page">
 
-            <div th:if="${ans.question.type.name() == 'MCQ'}">
-                Auto-graded — marks: <strong th:text="${ans.marksObtained}"></strong>
-                (<span th:text="${ans.isCorrect} ? 'Correct' : 'Incorrect'"></span>)
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar grading-navbar">
+
+    <div class="nav-brand">
+
+        <div class="nav-logo">E</div>
+
+        <div>
+            <strong>Exam System</strong>
+            <span>Teacher Portal</span>
+        </div>
+
+    </div>
+
+    <div class="nav-actions">
+
+        <a th:href="@{/teacher/dashboard}" class="nav-link">
+            Dashboard
+        </a>
+
+        <form th:action="@{/logout}" method="post" class="logout-form">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="nav-logout">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</nav>
+
+
+<!-- ================= MAIN ================= -->
+
+<main class="grading-container">
+
+    <!-- Back -->
+    <a th:href="@{/teacher/dashboard}" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+
+    <!-- ================= HEADER ================= -->
+
+    <section class="grading-header-card">
+
+        <div class="grading-header-content">
+
+            <div class="grading-icon">
+                ✏️
             </div>
 
-            <form th:if="${ans.question.type.name() == 'SUBJECTIVE'}"
-                  th:action="@{/teacher/answers/{id}/grade(id=${ans.id})}" method="post">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                <input type="hidden" name="attemptId" th:value="${attempt.id}">
-                <label>Award marks (0 - <span th:text="${ans.question.marks}"></span>)</label>
-                <input type="number" name="marks" th:min="0" th:max="${ans.question.marks}"
-                       th:value="${ans.marksObtained}" required>
-                <button class="btn" type="submit">Save Grade</button>
-            </form>
+            <div>
+
+                <p class="section-label">
+                    MANUAL GRADING
+                </p>
+
+                <h1>
+                    <span th:text="${attempt.student.fullName}">
+                        Student Name
+                    </span>
+                </h1>
+
+                <p class="grading-exam-name">
+                    Exam:
+                    <strong th:text="${attempt.exam.title}">
+                        Exam Name
+                    </strong>
+                </p>
+
+            </div>
+
         </div>
-    </div>
-</div>
+
+    </section>
+
+
+    <!-- ================= ANSWERS ================= -->
+
+    <section class="answers-card">
+
+        <div class="answers-card-header">
+
+            <div>
+                <h2>Student Answers</h2>
+
+                <p>
+                    Review the answers below and assign marks where required.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="answers-list">
+
+            <!-- ================= EACH ANSWER ================= -->
+
+            <article class="grading-answer-card"
+                     th:each="ans, stat : ${attempt.answers}">
+
+                <!-- Question Header -->
+
+                <div class="question-top">
+
+                    <div class="question-number"
+                         th:text="${stat.count}">
+                        1
+                    </div>
+
+                    <div class="question-title-area">
+
+                        <div class="question-meta">
+
+                            <span class="badge"
+                                  th:text="${ans.question.type}">
+                                MCQ
+                            </span>
+
+                            <span class="marks-limit">
+
+                                Max
+                                <strong th:text="${ans.question.marks}">
+                                    1
+                                </strong>
+                                marks
+
+                            </span>
+
+                        </div>
+
+                        <h3 th:text="${ans.question.questionText}">
+                            Question text
+                        </h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Student Answer -->
+
+                <div class="student-answer-box">
+
+                    <div class="answer-label">
+                        Student's Answer
+                    </div>
+
+                    <p th:if="${ans.responseText != null and !ans.responseText.isEmpty()}"
+                       th:text="${ans.responseText}">
+                        Student answer
+                    </p>
+
+                    <p th:if="${ans.responseText == null or ans.responseText.isEmpty()}"
+                       class="no-answer">
+                        No answer provided.
+                    </p>
+
+                </div>
+
+
+                <!-- ================= MCQ ================= -->
+
+                <div class="auto-grade-box"
+                     th:if="${ans.question.type.name() == 'MCQ'}">
+
+                    <div class="auto-grade-icon">
+                        ✓
+                    </div>
+
+                    <div class="auto-grade-content">
+
+                        <strong>
+                            Automatically Graded
+                        </strong>
+
+                        <span th:if="${ans.isCorrect}">
+                            Correct answer
+                        </span>
+
+                        <span th:if="${!ans.isCorrect}">
+                            Incorrect answer
+                        </span>
+
+                    </div>
+
+                    <div class="auto-grade-score">
+
+                        <strong th:text="${ans.marksObtained}">
+                            1
+                        </strong>
+
+                        <span th:text="' / ' + ${ans.question.marks}">
+                            / 1
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ================= SUBJECTIVE ================= -->
+
+                <div class="subjective-grade-box"
+                     th:if="${ans.question.type.name() == 'SUBJECTIVE'}">
+
+                    <div class="grading-form-header">
+
+                        <div>
+                            <h4>Manual Evaluation</h4>
+
+                            <p>
+                                Award marks based on the student's answer.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <form th:action="@{/teacher/answers/{id}/grade(id=${ans.id})}"
+                          method="post"
+                          class="grading-form">
+
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <input type="hidden"
+                               name="attemptId"
+                               th:value="${attempt.id}">
+
+
+                        <div class="marks-input-area">
+
+                            <label>
+                                Award Marks
+                            </label>
+
+                            <div class="marks-input-wrapper">
+
+                                <input type="number"
+                                       name="marks"
+                                       th:min="0"
+                                       th:max="${ans.question.marks}"
+                                       th:value="${ans.marksObtained}"
+                                       required>
+
+                                <span>
+                                    /
+                                    <strong th:text="${ans.question.marks}">
+                                        10
+                                    </strong>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <button class="save-grade-button"
+                                type="submit">
+
+                            Save Grade
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        </div>
+
+
+        <!-- ================= EMPTY ================= -->
+
+        <div class="empty-grading"
+             th:if="${attempt.answers.isEmpty()}">
+
+            <div class="empty-grading-icon">
+                📝
+            </div>
+
+            <h3>No Answers Found</h3>
+
+            <p>
+                There are no answers associated with this attempt.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
 </body>
 </html>

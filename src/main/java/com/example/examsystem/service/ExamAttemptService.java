@@ -4,6 +4,7 @@ import com.example.examsystem.model.*;
 import com.example.examsystem.repository.AnswerRepository;
 import com.example.examsystem.repository.ExamAttemptRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,92 +16,166 @@ public class ExamAttemptService {
     private final ExamAttemptRepository attemptRepository;
     private final AnswerRepository answerRepository;
 
-    public ExamAttemptService(ExamAttemptRepository attemptRepository, AnswerRepository answerRepository) {
+    public ExamAttemptService(ExamAttemptRepository attemptRepository,
+                              AnswerRepository answerRepository) {
         this.attemptRepository = attemptRepository;
         this.answerRepository = answerRepository;
     }
 
     /**
-     * Starts (or resumes) an exam attempt for a student.
-     * Prevents a student from starting the same exam twice.
+     * Starts or resumes an exam attempt.
+     *
+     * If an IN_PROGRESS attempt already exists, it is resumed only if
+     * the exam time has not expired.
      */
+    @Transactional
     public ExamAttempt startAttempt(Exam exam, User student) {
+
         return attemptRepository.findByStudentAndExam(student, exam)
+                .map(existingAttempt -> {
+
+                    // If already submitted/evaluated, return the old attempt.
+                    if (existingAttempt.getStatus() != AttemptStatus.IN_PROGRESS) {
+                        return existingAttempt;
+                    }
+
+                    // Check whether the existing attempt has expired.
+                    LocalDateTime endTime = existingAttempt.getStartedAt()
+                            .plusMinutes(exam.getDurationMinutes());
+
+                    if (LocalDateTime.now().isAfter(endTime)) {
+
+                        existingAttempt.setSubmittedAt(endTime);
+                        existingAttempt.setStatus(AttemptStatus.SUBMITTED);
+                        existingAttempt.setTotalMarksObtained(0);
+
+                        return attemptRepository.save(existingAttempt);
+                    }
+
+                    // Time is still remaining, so resume the attempt.
+                    return existingAttempt;
+                })
                 .orElseGet(() -> {
+
                     ExamAttempt attempt = new ExamAttempt();
+
                     attempt.setExam(exam);
                     attempt.setStudent(student);
                     attempt.setStartedAt(LocalDateTime.now());
                     attempt.setStatus(AttemptStatus.IN_PROGRESS);
+                    attempt.setTotalMarksObtained(0);
+
                     return attemptRepository.save(attempt);
                 });
     }
 
     public ExamAttempt getAttempt(Long id) {
         return attemptRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Attempt not found: " + id));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Attempt not found: " + id));
     }
 
     /**
-     * Submits the exam: saves answers, auto-grades MCQs, leaves subjective
-     * answers ungraded (marksObtained = null) for the teacher to review later.
+     * Submits the exam.
      *
-     * @param responses map of questionId -> student's raw response (option letter or free text)
+     * Answers are saved and MCQs are automatically graded.
+     * Subjective questions remain for teacher evaluation.
      */
+    @Transactional
     public ExamAttempt submitAttempt(Long attemptId, Map<Long, String> responses) {
+
         ExamAttempt attempt = getAttempt(attemptId);
 
         if (attempt.getStatus() != AttemptStatus.IN_PROGRESS) {
-            throw new IllegalStateException("This attempt has already been submitted.");
+            throw new IllegalStateException(
+                    "This attempt has already been submitted.");
         }
+
+        Exam exam = attempt.getExam();
+
+        // Check whether the exam time has expired.
+        LocalDateTime endTime = attempt.getStartedAt()
+                .plusMinutes(exam.getDurationMinutes());
+
+        boolean timeExpired = LocalDateTime.now().isAfter(endTime);
 
         int totalAutoGraded = 0;
 
-        for (Question q : attempt.getExam().getQuestions()) {
+        // Prevent duplicate answers if submission happens again.
+        attempt.getAnswers().clear();
+
+        for (Question q : exam.getQuestions()) {
+
             String response = responses.get(q.getId());
 
             Answer answer = new Answer();
+
             answer.setAttempt(attempt);
             answer.setQuestion(q);
             answer.setResponseText(response);
 
             if (q.getType() == QuestionType.MCQ) {
+
                 boolean correct = response != null
-                        && response.trim().equalsIgnoreCase(q.getCorrectOption());
+                        && response.trim()
+                        .equalsIgnoreCase(q.getCorrectOption());
+
                 answer.setIsCorrect(correct);
-                answer.setMarksObtained(correct ? q.getMarks() : 0);
-                totalAutoGraded += answer.getMarksObtained();
+
+                int marks = correct ? q.getMarks() : 0;
+
+                answer.setMarksObtained(marks);
+
+                totalAutoGraded += marks;
             }
-            // SUBJECTIVE answers are left ungraded until a teacher scores them.
 
             attempt.getAnswers().add(answer);
         }
 
-        attempt.setSubmittedAt(LocalDateTime.now());
+        attempt.setSubmittedAt(
+                timeExpired ? endTime : LocalDateTime.now()
+        );
+
         attempt.setStatus(AttemptStatus.SUBMITTED);
         attempt.setTotalMarksObtained(totalAutoGraded);
 
         return attemptRepository.save(attempt);
     }
 
-    /** Teacher grades a subjective answer manually. */
+    /**
+     * Teacher grades a subjective answer manually.
+     */
+    @Transactional
     public void gradeSubjectiveAnswer(Long answerId, int marksAwarded) {
+
         Answer answer = answerRepository.findById(answerId)
-                .orElseThrow(() -> new IllegalArgumentException("Answer not found: " + answerId));
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Answer not found: " + answerId));
+
         answer.setMarksObtained(marksAwarded);
-        answer.setIsCorrect(marksAwarded >= answer.getQuestion().getMarks());
+
+        answer.setIsCorrect(
+                marksAwarded >= answer.getQuestion().getMarks()
+        );
+
         answerRepository.save(answer);
 
-        // Recalculate the attempt's total once all subjective questions are graded
         ExamAttempt attempt = answer.getAttempt();
-        boolean allGraded = attempt.getAnswers().stream()
+
+        boolean allGraded = attempt.getAnswers()
+                .stream()
                 .allMatch(a -> a.getMarksObtained() != null);
+
         if (allGraded) {
-            int total = attempt.getAnswers().stream()
+
+            int total = attempt.getAnswers()
+                    .stream()
                     .mapToInt(Answer::getMarksObtained)
                     .sum();
+
             attempt.setTotalMarksObtained(total);
             attempt.setStatus(AttemptStatus.EVALUATED);
+
             attemptRepository.save(attempt);
         }
     }

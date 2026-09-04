@@ -1,32 +1,280 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>New Exam</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Exam - Online Examination System</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="create-exam-page">
+
+
+<!-- =====================================================
+     NAVBAR
+     ===================================================== -->
+
 <div class="navbar">
-    <strong>Exam System — Teacher</strong>
-    <div><a th:href="@{/teacher/dashboard}">Dashboard</a><a th:href="@{/logout}">Logout</a></div>
-</div>
-<div class="container" style="max-width:500px;">
-    <div class="card">
-        <h2>Create New Exam</h2>
-        <form th:action="@{/teacher/exams/new}" method="post">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <label>Title</label>
-            <input type="text" name="title" required>
 
-            <label>Description</label>
-            <textarea name="description" rows="3"></textarea>
+    <div class="nav-brand">
 
-            <label>Duration (minutes)</label>
-            <input type="number" name="durationMinutes" min="1" value="30" required>
+        <span class="nav-logo">
+            🎓
+        </span>
 
-            <button class="btn" type="submit">Create Exam</button>
-        </form>
+        <div>
+
+            <strong>
+                Online Examination System
+            </strong>
+
+            <small>
+                Teacher Portal
+            </small>
+
+        </div>
+
     </div>
+
+
+    <div class="nav-actions">
+
+        <a th:href="@{/teacher/dashboard}">
+            Dashboard
+        </a>
+
+
+        <form th:action="@{/logout}"
+              method="post"
+              style="display:inline;">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit"
+                    class="nav-logout">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
 </div>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+     ===================================================== -->
+
+<div class="create-exam-container">
+
+
+    <!-- Back -->
+
+    <a class="back-link"
+       th:href="@{/teacher/dashboard}">
+
+        ← Back to Dashboard
+
+    </a>
+
+
+    <!-- =================================================
+         FORM CARD
+         ================================================= -->
+
+    <div class="create-exam-card">
+
+
+        <!-- Header -->
+
+        <div class="create-exam-header">
+
+            <div class="create-exam-icon">
+                📝
+            </div>
+
+            <div>
+
+                <span class="section-label">
+                    EXAM MANAGEMENT
+                </span>
+
+                <h1>
+                    Create New Exam
+                </h1>
+
+                <p>
+                    Set up the basic details of your examination.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             FORM
+             ================================================= -->
+
+        <form
+            th:action="@{/teacher/exams/new}"
+            method="post">
+
+
+            <!-- CSRF -->
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- Title -->
+
+            <div class="create-form-group">
+
+                <label for="title">
+                    Exam Title
+                    <span>*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="e.g. Data Structures - Mid Examination"
+                    required>
+
+                <small>
+                    Give your examination a clear and descriptive title.
+                </small>
+
+            </div>
+
+
+            <!-- Description -->
+
+            <div class="create-form-group">
+
+                <label for="description">
+                    Description
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                    placeholder="Briefly describe the exam, topics covered, or instructions..."></textarea>
+
+                <small>
+                    Optional. This will be visible to students.
+                </small>
+
+            </div>
+
+
+            <!-- Duration -->
+
+            <div class="create-form-group">
+
+                <label for="durationMinutes">
+                    Exam Duration
+                    <span>*</span>
+                </label>
+
+
+                <div class="duration-input">
+
+                    <input
+                        type="number"
+                        id="durationMinutes"
+                        name="durationMinutes"
+                        min="1"
+                        value="30"
+                        required>
+
+                    <span>
+                        minutes
+                    </span>
+
+                </div>
+
+
+                <small>
+                    Students will have this amount of time to complete
+                    the exam.
+                </small>
+
+            </div>
+
+
+            <!-- Divider -->
+
+            <div class="create-divider"></div>
+
+
+            <!-- Actions -->
+
+            <div class="create-form-actions">
+
+                <a
+                    class="cancel-btn"
+                    th:href="@{/teacher/dashboard}">
+
+                    Cancel
+
+                </a>
+
+
+                <button
+                    class="btn create-exam-btn"
+                    type="submit">
+
+                    Create Exam
+
+                    <span>
+                        →
+                    </span>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- =================================================
+         INFORMATION
+         ================================================= -->
+
+    <div class="create-info">
+
+        <span>
+            💡
+        </span>
+
+        <p>
+            After creating the exam, you can add questions,
+            configure marks, and publish it for students.
+        </p>
+
+    </div>
+
+</div>
+
+
 </body>
+
 </html>

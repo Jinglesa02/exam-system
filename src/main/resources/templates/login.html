@@ -1,31 +1,157 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
-    <title>Login - Online Exam System</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Exam Portal</title>
+
+    <link rel="stylesheet"
+          th:href="@{/css/style.css}">
 </head>
+
 <body>
-<div class="container" style="max-width:400px;">
-    <div class="card">
-        <h2>Login</h2>
-        <p th:if="${param.error}" class="error">Invalid email or password.</p>
-        <p th:if="${param.logout}" class="success">You have been logged out.</p>
 
-        <form th:action="@{/login}" method="post">
-            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-            <label>Email</label>
-            <input type="email" name="username" required autofocus>
+<div class="auth-page">
 
-            <label>Password</label>
-            <input type="password" name="password" required>
+    <div class="auth-card">
 
-            <button class="btn" type="submit" style="width:100%;">Log In</button>
+        <!-- Logo / Branding -->
+        <div class="auth-logo">
+            <div class="logo-icon">🎓</div>
+
+            <h1>Exam Portal</h1>
+
+            <p>
+                Online Examination System
+            </p>
+        </div>
+
+
+        <!-- Login heading -->
+        <div class="auth-heading">
+
+            <h2>Welcome back</h2>
+
+            <p>
+                Sign in to continue to your account.
+            </p>
+
+        </div>
+
+
+        <!-- Error -->
+        <p th:if="${param.error}"
+           class="error">
+
+            Invalid email or password.
+
+        </p>
+
+
+        <!-- Logout message -->
+        <p th:if="${param.logout}"
+           class="success">
+
+            You have been logged out successfully.
+
+        </p>
+
+
+        <!-- Login form -->
+        <form th:action="@{/login}"
+              method="post">
+
+            <!-- CSRF -->
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+
+            <!-- Email -->
+            <div class="form-group">
+
+                <label for="username">
+                    Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your email"
+                    required
+                    autofocus>
+
+            </div>
+
+
+            <!-- Password -->
+            <div class="form-group">
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required>
+
+            </div>
+
+
+            <!-- Login button -->
+            <button
+                class="btn auth-btn"
+                type="submit">
+
+                Log In
+                <span>→</span>
+
+            </button>
+
         </form>
 
-        <p style="margin-top:16px;">No account? <a th:href="@{/register}">Register here</a></p>
-        <p style="font-size:12px;color:#6b7280;">Default admin: admin@examsystem.com / admin123</p>
+
+        <!-- Register -->
+        <div class="auth-footer">
+
+            <p>
+                Don't have an account?
+                <a th:href="@{/register}">
+                    Create an account
+                </a>
+            </p>
+
+        </div>
+
+
+        <!-- Admin information -->
+        <div class="demo-info">
+
+            <strong>Demo Administrator</strong>
+
+            <p>
+                Email:
+                <span>admin@examsystem.com</span>
+            </p>
+
+            <p>
+                Password:
+                <span>admin123</span>
+            </p>
+
+        </div>
+
     </div>
+
 </div>
+
 </body>
 </html>

@@ -1,54 +1,488 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Admin Dashboard</title>
+
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
-<div class="navbar">
-    <strong>Exam System — Admin</strong>
-    <div>
-        <form th:action="@{/logout}" method="post" style="display:inline;">
-        <button type="submit" class="btn">Logout</button>
+
+<body class="admin-page">
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar admin-navbar">
+
+    <div class="nav-brand">
+
+        <div class="nav-logo">E</div>
+
+        <div>
+            <strong>Exam System</strong>
+            <span>Administrator Portal</span>
+        </div>
+
+    </div>
+
+    <div class="nav-actions">
+
+        <span class="admin-label">
+            Admin
+        </span>
+
+        <form th:action="@{/logout}" method="post" class="logout-form">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="nav-logout">
+                Logout
+            </button>
+
         </form>
-    </div>
-</div>
-<div class="container">
 
-    <div class="card">
-        <h2>Users</h2>
-        <table>
-            <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
-            <tr th:each="u : ${users}">
-                <td th:text="${u.fullName}"></td>
-                <td th:text="${u.email}"></td>
-                <td th:text="${u.role}"></td>
-                <td th:text="${u.enabled} ? 'Active' : 'Disabled'"></td>
-                <td>
-                    <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" style="display:inline;">
-                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
-                        <button class="btn btn-secondary" type="submit"
-                                th:text="${u.enabled} ? 'Disable' : 'Enable'"></button>
-                    </form>
-                </td>
-            </tr>
-        </table>
     </div>
 
-    <div class="card">
-        <h2>All Exams</h2>
-        <table>
-            <tr><th>Title</th><th>Created By</th><th>Questions</th><th>Status</th></tr>
-            <tr th:each="e : ${exams}">
-                <td th:text="${e.title}"></td>
-                <td th:text="${e.createdBy.fullName}"></td>
-                <td th:text="${e.questions.size()}"></td>
-                <td th:text="${e.published} ? 'Published' : 'Draft'"></td>
-            </tr>
-        </table>
-    </div>
+</nav>
 
-</div>
+
+<!-- ================= MAIN ================= -->
+
+<main class="admin-container">
+
+    <!-- Welcome -->
+
+    <section class="admin-welcome">
+
+        <div>
+            <p class="section-label">ADMINISTRATION</p>
+
+            <h1>Admin Dashboard</h1>
+
+            <p>
+                Manage users and monitor all examinations from one place.
+            </p>
+        </div>
+
+        <div class="admin-welcome-icon">
+            ⚙️
+        </div>
+
+    </section>
+
+
+    <!-- ================= STATS ================= -->
+
+    <section class="admin-stats">
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon">
+                👥
+            </div>
+
+            <div>
+                <span>Total Users</span>
+
+                <strong th:text="${users.size()}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon">
+                📝
+            </div>
+
+            <div>
+                <span>Total Exams</span>
+
+                <strong th:text="${exams.size()}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon">
+                ✓
+            </div>
+
+            <div>
+                <span>Published Exams</span>
+
+                <strong th:text="${exams.?[published].size()}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="admin-stat-card">
+
+            <div class="admin-stat-icon">
+                📄
+            </div>
+
+            <div>
+                <span>Draft Exams</span>
+
+                <strong th:text="${exams.?[!published].size()}">
+                    0
+                </strong>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= USERS ================= -->
+
+    <section class="admin-card">
+
+        <div class="admin-card-header">
+
+            <div>
+
+                <div class="admin-section-title">
+                    <span class="section-card-icon">👥</span>
+
+                    <div>
+                        <h2>Users</h2>
+
+                        <p>
+                            Manage registered users and account access.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+            <span class="count-badge"
+                  th:text="${users.size()} + ' Users'">
+                0 Users
+            </span>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
+
+                <tr>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                <tr th:each="u : ${users}">
+
+                    <!-- User -->
+
+                    <td>
+
+                        <div class="admin-user-cell">
+
+                            <div class="admin-avatar"
+                                 th:text="${#strings.substring(u.fullName, 0, 1).toUpperCase()}">
+                                U
+                            </div>
+
+                            <div>
+
+                                <strong th:text="${u.fullName}">
+                                    User Name
+                                </strong>
+
+                                <span>
+                                    User ID:
+                                    <span th:text="${u.id}">
+                                        1
+                                    </span>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- Email -->
+
+                    <td>
+                        <span class="email-text"
+                              th:text="${u.email}">
+                            user@example.com
+                        </span>
+                    </td>
+
+
+                    <!-- Role -->
+
+                    <td>
+
+                        <span class="role-badge"
+                              th:classappend="${u.role.name() == 'ADMIN'} ? ' role-admin' :
+                                              (${u.role.name() == 'TEACHER'} ? ' role-teacher' :
+                                              ' role-student')"
+                              th:text="${u.role}">
+                            STUDENT
+                        </span>
+
+                    </td>
+
+
+                    <!-- Status -->
+
+                    <td>
+
+                        <span class="user-status"
+                              th:classappend="${u.enabled} ? ' active' : ' disabled'"
+                              th:text="${u.enabled} ? 'Active' : 'Disabled'">
+                            Active
+                        </span>
+
+                    </td>
+
+
+                    <!-- Action -->
+
+                    <td>
+
+                        <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <button type="submit"
+                                    class="user-action-button"
+                                    th:classappend="${u.enabled} ? ' disable-button' : ' enable-button'"
+                                    th:text="${u.enabled} ? 'Disable' : 'Enable'">
+                                Disable
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Empty Users -->
+
+        <div class="admin-empty"
+             th:if="${users.isEmpty()}">
+
+            <div>👥</div>
+
+            <h3>No Users Found</h3>
+
+            <p>
+                There are currently no users registered in the system.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= EXAMS ================= -->
+
+    <section class="admin-card">
+
+        <div class="admin-card-header">
+
+            <div class="admin-section-title">
+
+                <span class="section-card-icon">📝</span>
+
+                <div>
+
+                    <h2>All Exams</h2>
+
+                    <p>
+                        Monitor examinations created by teachers.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="count-badge"
+                  th:text="${exams.size()} + ' Exams'">
+                0 Exams
+            </span>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table class="admin-table">
+
+                <thead>
+
+                <tr>
+                    <th>Exam</th>
+                    <th>Created By</th>
+                    <th>Questions</th>
+                    <th>Maximum Marks</th>
+                    <th>Status</th>
+                </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                <tr th:each="e : ${exams}">
+
+                    <!-- Exam -->
+
+                    <td>
+
+                        <div class="exam-name-cell">
+
+                            <div class="exam-mini-icon">
+                                📋
+                            </div>
+
+                            <div>
+
+                                <strong th:text="${e.title}">
+                                    Exam Title
+                                </strong>
+
+                                <span>
+                                    Examination
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- Created By -->
+
+                    <td>
+
+                        <div class="teacher-cell">
+
+                            <div class="teacher-mini-avatar"
+                                 th:text="${#strings.substring(e.createdBy.fullName, 0, 1).toUpperCase()}">
+                                T
+                            </div>
+
+                            <span th:text="${e.createdBy.fullName}">
+                                Teacher Name
+                            </span>
+
+                        </div>
+
+                    </td>
+
+
+                    <!-- Questions -->
+
+                    <td>
+
+                        <span class="question-count"
+                              th:text="${e.questions.size()}">
+                            0
+                        </span>
+
+                    </td>
+
+
+                    <!-- Marks -->
+
+                    <td>
+
+                        <strong class="exam-marks"
+                                th:text="${e.totalMarks}">
+                            100
+                        </strong>
+
+                        <span class="marks-label">
+                            marks
+                        </span>
+
+                    </td>
+
+
+                    <!-- Status -->
+
+                    <td>
+
+                        <span class="exam-status"
+                              th:classappend="${e.published} ? ' published' : ' draft'"
+                              th:text="${e.published} ? 'Published' : 'Draft'">
+                            Published
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- Empty Exams -->
+
+        <div class="admin-empty"
+             th:if="${exams.isEmpty()}">
+
+            <div>📝</div>
+
+            <h3>No Exams Found</h3>
+
+            <p>
+                No examinations have been created yet.
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
 </body>
 </html>
