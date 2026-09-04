@@ -376,40 +376,24 @@
 <!-- =====================================================
      TIMER JAVASCRIPT
      ===================================================== -->
-
 <script th:inline="javascript">
 
     /*
-     * Exam attempt start time.
+     * Get the attempt start time as an absolute timestamp.
+     * This avoids browser/server timezone problems.
      */
-    const startedAt =
-        /*[[${#temporals.format(attempt.startedAt, 'yyyy-MM-dd HH:mm:ss')}]]*/
-        null;
-
+    const startTime = /*[[${attempt.startedAt.atZone(T(java.time.ZoneId).systemDefault()).toInstant().toEpochMilli()}]]*/ 0;
 
     /*
-     * Exam duration.
+     * Exam duration in minutes.
      */
-    const durationMinutes =
-        /*[[${exam.durationMinutes}]]*/
-        30;
-
+    const durationMinutes = /*[[${exam.durationMinutes}]]*/ 30;
 
     /*
-     * Convert the stored start time to JavaScript time.
-     */
-    const startTime =
-        new Date(
-            startedAt.replace(' ', 'T')
-        ).getTime();
-
-
-    /*
-     * Calculate exam end time.
+     * Calculate the exact ending time.
      */
     const endTime =
-        startTime +
-        durationMinutes * 60 * 1000;
+        startTime + (durationMinutes * 60 * 1000);
 
 
     const timerEl =
@@ -424,9 +408,14 @@
 
     let submitted = false;
 
+    /*
+     * Declare the interval BEFORE calling tick().
+     */
+    let timerInterval = null;
+
 
     /*
-     * Update timer.
+     * Update the countdown.
      */
     function tick() {
 
@@ -434,13 +423,12 @@
             return;
         }
 
-
         const remainingMs =
             endTime - Date.now();
 
 
         /*
-         * Time expired.
+         * Exam has expired.
          */
         if (remainingMs <= 0) {
 
@@ -448,54 +436,51 @@
 
             submitted = true;
 
-            clearInterval(timerInterval);
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+            }
 
+            /*
+             * Automatically submit the exam.
+             */
             examForm.submit();
 
             return;
         }
 
 
+        /*
+         * Convert milliseconds to seconds.
+         */
         const totalSeconds =
-            Math.floor(
-                remainingMs / 1000
-            );
+            Math.ceil(remainingMs / 1000);
 
 
         const minutes =
-            String(
-                Math.floor(
-                    totalSeconds / 60
-                )
-            ).padStart(2, '0');
-
+            Math.floor(totalSeconds / 60);
 
         const seconds =
-            String(
-                totalSeconds % 60
-            ).padStart(2, '0');
+            totalSeconds % 60;
 
 
         timerEl.textContent =
-            minutes + ":" + seconds;
-
+            String(minutes).padStart(2, '0') +
+            ":" +
+            String(seconds).padStart(2, '0');
     }
 
 
     /*
-     * Start timer immediately.
+     * Start the timer immediately.
      */
     tick();
 
 
     /*
-     * Update every second.
+     * Continue updating every second.
      */
-    const timerInterval =
-        setInterval(
-            tick,
-            1000
-        );
+    timerInterval =
+        setInterval(tick, 1000);
 
 
     /*
@@ -511,12 +496,12 @@
 
             submitted = true;
 
-            clearInterval(timerInterval);
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+            }
 
             if (submitButton) {
-
                 submitButton.disabled = true;
-
             }
 
         }
@@ -526,7 +511,7 @@
     /*
      * Tab switching warning.
      *
-     * Switching tabs DOES NOT submit the exam.
+     * Switching tabs does NOT submit the exam.
      */
     document.addEventListener(
         'visibilitychange',
