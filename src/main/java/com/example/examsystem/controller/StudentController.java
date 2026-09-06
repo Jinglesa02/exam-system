@@ -24,7 +24,9 @@ public class StudentController {
     private final ExamAttemptService attemptService;
     private final UserService userService;
 
-    public StudentController(ExamService examService, ExamAttemptService attemptService, UserService userService) {
+    public StudentController(ExamService examService,
+                             ExamAttemptService attemptService,
+                             UserService userService) {
         this.examService = examService;
         this.attemptService = attemptService;
         this.userService = userService;
@@ -37,45 +39,125 @@ public class StudentController {
     @GetMapping("/dashboard")
     public String dashboard(Principal principal, Model model) {
         model.addAttribute("exams", examService.getPublishedExams());
-        model.addAttribute("myAttempts", attemptService.getAttemptsForStudent(currentUser(principal)));
+        model.addAttribute(
+                "myAttempts",
+                attemptService.getAttemptsForStudent(currentUser(principal))
+        );
+
         return "student-dashboard";
     }
 
-    /** Starts the exam (or resumes it) and shows the question paper with a countdown timer. */
+    /**
+     * Starts the exam (or resumes it) and shows the question paper
+     * with a countdown timer.
+     */
     @GetMapping("/exams/{id}/take")
-    public String takeExam(@PathVariable Long id, Principal principal, Model model) {
-        Exam exam = examService.getExam(id);
-        ExamAttempt attempt = attemptService.startAttempt(exam, currentUser(principal));
+    public String takeExam(@PathVariable Long id,
+                           Principal principal,
+                           Model model) {
 
-        if (attempt.getStatus() != com.example.examsystem.model.AttemptStatus.IN_PROGRESS) {
-            return "redirect:/student/attempts/" + attempt.getId() + "/result";
+        Exam exam = examService.getExam(id);
+
+        ExamAttempt attempt =
+                attemptService.startAttempt(
+                        exam,
+                        currentUser(principal)
+                );
+
+        if (attempt.getStatus()
+                != com.example.examsystem.model.AttemptStatus.IN_PROGRESS) {
+
+            return "redirect:/student/attempts/"
+                    + attempt.getId()
+                    + "/result";
         }
 
         model.addAttribute("exam", exam);
         model.addAttribute("attempt", attempt);
+
         return "exam-take";
     }
 
-    /** Handles both manual submission and the timer's auto-submit. */
-    @PostMapping("/attempts/{id}/submit")
-    public String submitExam(@PathVariable Long id, HttpServletRequest request) {
+    /**
+     * Auto-saves the student's answers while the exam is in progress.
+     *
+     * This endpoint is called by JavaScript from exam-take.html.
+     */
+    @PostMapping("/attempts/{id}/save")
+    @ResponseBody
+    public String saveAnswers(@PathVariable Long id,
+                              HttpServletRequest request) {
+
         Exam exam = attemptService.getAttempt(id).getExam();
+
         Map<Long, String> responses = new HashMap<>();
 
         for (var question : exam.getQuestions()) {
-            String value = request.getParameter("q_" + question.getId());
+
+            String value =
+                    request.getParameter(
+                            "q_" + question.getId()
+                    );
+
             if (value != null) {
-                responses.put(question.getId(), value);
+                responses.put(
+                        question.getId(),
+                        value
+                );
             }
         }
 
-        attemptService.submitAttempt(id, responses);
-        return "redirect:/student/attempts/" + id + "/result";
+        attemptService.saveAnswers(id, responses);
+
+        return "saved";
+    }
+
+    /**
+     * Handles both manual submission and the timer's auto-submit.
+     */
+    @PostMapping("/attempts/{id}/submit")
+    public String submitExam(@PathVariable Long id,
+                             HttpServletRequest request) {
+
+        Exam exam =
+                attemptService.getAttempt(id).getExam();
+
+        Map<Long, String> responses = new HashMap<>();
+
+        for (var question : exam.getQuestions()) {
+
+            String value =
+                    request.getParameter(
+                            "q_" + question.getId()
+                    );
+
+            if (value != null) {
+                responses.put(
+                        question.getId(),
+                        value
+                );
+            }
+        }
+
+        attemptService.submitAttempt(
+                id,
+                responses
+        );
+
+        return "redirect:/student/attempts/"
+                + id
+                + "/result";
     }
 
     @GetMapping("/attempts/{id}/result")
-    public String result(@PathVariable Long id, Model model) {
-        model.addAttribute("attempt", attemptService.getAttempt(id));
+    public String result(@PathVariable Long id,
+                         Model model) {
+
+        model.addAttribute(
+                "attempt",
+                attemptService.getAttempt(id)
+        );
+
         return "exam-result";
     }
 }

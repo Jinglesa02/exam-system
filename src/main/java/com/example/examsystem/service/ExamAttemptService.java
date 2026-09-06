@@ -76,6 +76,50 @@ public class ExamAttemptService {
     }
 
     /**
+     * Saves a student's answers while the exam is in progress.
+     *
+     * This is used for auto-save so that answers are not lost
+     * if the student refreshes the page.
+     */
+    @Transactional
+    public void saveAnswers(Long attemptId, Map<Long, String> responses) {
+
+        ExamAttempt attempt = getAttempt(attemptId);
+
+        if (attempt.getStatus() != AttemptStatus.IN_PROGRESS) {
+            throw new IllegalStateException(
+                    "This attempt is no longer in progress.");
+        }
+
+        Exam exam = attempt.getExam();
+
+        for (Question q : exam.getQuestions()) {
+
+            String response = responses.get(q.getId());
+
+            Answer answer = attempt.getAnswers()
+                    .stream()
+                    .filter(a -> a.getQuestion().getId().equals(q.getId()))
+                    .findFirst()
+                    .orElseGet(() -> {
+
+                        Answer newAnswer = new Answer();
+
+                        newAnswer.setAttempt(attempt);
+                        newAnswer.setQuestion(q);
+
+                        attempt.getAnswers().add(newAnswer);
+
+                        return newAnswer;
+                    });
+
+            answer.setResponseText(response);
+        }
+
+        attemptRepository.save(attempt);
+    }
+
+    /**
      * Submits the exam.
      *
      * Answers are saved and MCQs are automatically graded.

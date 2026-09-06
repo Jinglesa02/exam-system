@@ -152,13 +152,15 @@
          ================================================= -->
 
     <form id="examForm"
-          th:action="@{/student/attempts/{id}/submit(id=${attempt.id})}"
-          method="post">
+        th:action="@{/student/attempts/{id}/submit(id=${attempt.id})}"
+        th:attr="data-save-url=@{/student/attempts/{id}/save(id=${attempt.id})}"
+        method="post">
 
 
         <!-- CSRF -->
 
         <input type="hidden"
+               id="csrfToken"
                th:name="${_csrf.parameterName}"
                th:value="${_csrf.token}">
 
@@ -324,8 +326,7 @@
                 <textarea
                     th:name="'q_' + ${q.id}"
                     rows="7"
-                    placeholder="Type your answer here...">
-                </textarea>
+                    placeholder="Type your answer here..."></textarea>
 
             </div>
 
@@ -374,23 +375,32 @@
 
 
 <!-- =====================================================
-     TIMER JAVASCRIPT
+     JAVASCRIPT
+     TIMER + AUTO-SAVE
      ===================================================== -->
+
 <script th:inline="javascript">
+
+    /* =====================================================
+       TIMER
+       ===================================================== */
 
     /*
      * Get the attempt start time as an absolute timestamp.
-     * This avoids browser/server timezone problems.
+     * This keeps the timer independent of browser/server
+     * timezone differences.
      */
-    const startTime = /*[[${attempt.startedAt.atZone(T(java.time.ZoneId).systemDefault()).toInstant().toEpochMilli()}]]*/ 0;
+    const startTime =
+        /*[[${attempt.startedAt.atZone(T(java.time.ZoneId).systemDefault()).toInstant().toEpochMilli()}]]*/ 0;
 
     /*
      * Exam duration in minutes.
      */
-    const durationMinutes = /*[[${exam.durationMinutes}]]*/ 30;
+    const durationMinutes =
+        /*[[${exam.durationMinutes}]]*/ 30;
 
     /*
-     * Calculate the exact ending time.
+     * Calculate exact ending time.
      */
     const endTime =
         startTime + (durationMinutes * 60 * 1000);
@@ -405,17 +415,20 @@
     const submitButton =
         document.getElementById('submitButton');
 
+    const csrfToken =
+        document.getElementById('csrfToken').value;
+
 
     let submitted = false;
 
     /*
-     * Declare the interval BEFORE calling tick().
+     * Declare interval before calling tick().
      */
     let timerInterval = null;
 
 
     /*
-     * Update the countdown.
+     * Update countdown.
      */
     function tick() {
 
@@ -471,7 +484,7 @@
 
 
     /*
-     * Start the timer immediately.
+     * Start timer immediately.
      */
     tick();
 
@@ -483,21 +496,259 @@
         setInterval(tick, 1000);
 
 
+    /* =====================================================
+       AUTO-SAVE
+       ===================================================== */
+
     /*
-     * Prevent double submission.
+     * Prevent multiple save requests from happening
+     * simultaneously.
      */
+    let saveInProgress = false;
+
+
+    /*
+     * Save all current answers to the server.
+     */
+    async function saveAnswers() {
+
+        if (submitted || saveInProgress) {
+            return;
+        }
+
+        saveInProgress = true;
+
+        try {
+
+            const formData =
+                new FormData(examForm);
+
+            /*
+             * Remove the CSRF token from the answer data.
+             * We send it separately in the request header.
+             */
+            formData.delete(
+                document.getElementById('csrfToken').name
+            );
+
+
+            const response =
+                await fetch(
+                    examForm.dataset.saveUrl,
+                    {
+                        method: 'POST',
+
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken
+                        },
+
+                        body: formData
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                console.warn(
+                    'Unable to auto-save answers.'
+                );
+
+            }
+
+        } catch (error) {
+
+            console.warn(
+                'Auto-save error:',
+                error
+            );
+
+        } finally {
+
+            saveInProgress = false;
+        }
+    }
+
+
+    /* =====================================================
+       MCQ AUTO-SAVE
+       ===================================================== */
+
+    const radioButtons =
+        examForm.querySelectorAll(
+            'input[type="radio"]'
+        );
+
+
+    radioButtons.forEach(
+        function (radio) {
+
+            radio.addEventListener(
+                'change',
+                function () {
+
+                    saveAnswers();
+
+                }
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       SUBJECTIVE AUTO-SAVE
+       ===================================================== */
+
+    const textareas =
+        examForm.querySelectorAll(
+            'textarea'
+        );
+
+
+    let typingTimer = null;
+
+
+    textareas.forEach(
+        function (textarea) {
+
+            textarea.addEventListener(
+                'input',
+                function () {
+
+                    /*
+                     * Wait until the student stops typing
+                     * for 1 second before saving.
+                     */
+                    clearTimeout(typingTimer);
+
+                    typingTimer =
+                        setTimeout(
+                            function () {
+
+                                saveAnswers();
+
+                            },
+                            1000
+                        );
+
+                }
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       PERIODIC AUTO-SAVE
+       ===================================================== */
+
+    /*
+     * Also save every 10 seconds.
+     *
+     * This provides additional protection if the student
+     * is typing continuously.
+     */
+    const autoSaveInterval =
+        setInterval(
+            function () {
+
+                if (!submitted) {
+                    saveAnswers();
+                }
+
+            },
+            10000
+        );
+
+
+    /* =====================================================
+       LOAD SAVED ANSWERS
+       ===================================================== */
+
+    /*
+     * The server already contains answers belonging to
+     * this attempt.
+     *
+     * The controller/service currently exposes the attempt
+     * to this page, so we can restore those answers here.
+     */
+
+    const savedAnswers = {
+        /*[# th:each="answer : ${attempt.answers}"]*/
+        /*[[${answer.question.id}]]*/ 0:
+            /*[[${answer.responseText}]]*/ null,
+        /*[/]*/
+    };
+
+
+    /*
+     * Restore saved answers into the form.
+     */
+    Object.keys(savedAnswers).forEach(
+        function (questionId) {
+
+            const value =
+                savedAnswers[questionId];
+
+            if (value === null || value === undefined) {
+                return;
+            }
+
+
+            const radio =
+                examForm.querySelector(
+                    'input[name="q_' +
+                    questionId +
+                    '"][value="' +
+                    value +
+                    '"]'
+                );
+
+
+            if (radio) {
+
+                radio.checked = true;
+
+                return;
+            }
+
+
+            const textarea =
+                examForm.querySelector(
+                    'textarea[name="q_' +
+                    questionId +
+                    '"]'
+                );
+
+
+            if (textarea) {
+
+                textarea.value = value;
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       FORM SUBMISSION
+       ===================================================== */
+
     examForm.addEventListener(
         'submit',
         function () {
-
-            if (submitted) {
-                return;
-            }
 
             submitted = true;
 
             if (timerInterval !== null) {
                 clearInterval(timerInterval);
+            }
+
+            clearInterval(autoSaveInterval);
+
+            if (typingTimer !== null) {
+                clearTimeout(typingTimer);
             }
 
             if (submitButton) {
@@ -508,9 +759,11 @@
     );
 
 
+    /* =====================================================
+       TAB SWITCH WARNING
+       ===================================================== */
+
     /*
-     * Tab switching warning.
-     *
      * Switching tabs does NOT submit the exam.
      */
     document.addEventListener(
