@@ -17,7 +17,6 @@
 
 <body class="exam-page">
 
-
 <!-- =====================================================
      EXAM NAVBAR
      ===================================================== -->
@@ -31,7 +30,6 @@
         </span>
 
         <div>
-
             <strong th:text="${exam.title}">
                 Exam
             </strong>
@@ -39,11 +37,9 @@
             <small>
                 Online Examination
             </small>
-
         </div>
 
     </div>
-
 
     <!-- Timer -->
 
@@ -75,7 +71,6 @@
      ===================================================== -->
 
 <div class="exam-container">
-
 
     <!-- Exam information -->
 
@@ -152,9 +147,9 @@
          ================================================= -->
 
     <form id="examForm"
-        th:action="@{/student/attempts/{id}/submit(id=${attempt.id})}"
-        th:attr="data-save-url=@{/student/attempts/{id}/save(id=${attempt.id})}"
-        method="post">
+          th:action="@{/student/attempts/{id}/submit(id=${attempt.id})}"
+          th:attr="data-save-url=@{/student/attempts/{id}/save(id=${attempt.id})}"
+          method="post">
 
 
         <!-- CSRF -->
@@ -169,9 +164,8 @@
              QUESTIONS
              ================================================= -->
 
-        <div
-            class="question-card"
-            th:each="q, i : ${exam.questions}">
+        <div class="question-card"
+             th:each="q, i : ${exam.questions}">
 
 
             <!-- Question header -->
@@ -203,8 +197,7 @@
 
             <!-- Question text -->
 
-            <h2
-                class="question-text"
+            <h2 class="question-text"
                 th:text="${q.questionText}">
 
                 Question goes here?
@@ -216,9 +209,8 @@
                  MCQ OPTIONS
                  ================================================= -->
 
-            <div
-                th:if="${q.type.name() == 'MCQ'}"
-                class="options">
+            <div th:if="${q.type.name() == 'MCQ'}"
+                 class="options">
 
 
                 <!-- Option A -->
@@ -315,9 +307,8 @@
                  SUBJECTIVE QUESTION
                  ================================================= -->
 
-            <div
-                th:if="${q.type.name() == 'SUBJECTIVE'}"
-                class="subjective-answer">
+            <div th:if="${q.type.name() == 'SUBJECTIVE'}"
+                 class="subjective-answer">
 
                 <label>
                     Your Answer
@@ -387,17 +378,17 @@
 
     /*
      * Get the attempt start time as an absolute timestamp.
-     * This keeps the timer independent of browser/server
-     * timezone differences.
      */
     const startTime =
         /*[[${attempt.startedAt.atZone(T(java.time.ZoneId).systemDefault()).toInstant().toEpochMilli()}]]*/ 0;
+
 
     /*
      * Exam duration in minutes.
      */
     const durationMinutes =
         /*[[${exam.durationMinutes}]]*/ 30;
+
 
     /*
      * Calculate exact ending time.
@@ -409,17 +400,21 @@
     const timerEl =
         document.getElementById('timer');
 
+
     const examForm =
         document.getElementById('examForm');
 
+
     const submitButton =
         document.getElementById('submitButton');
+
 
     const csrfToken =
         document.getElementById('csrfToken').value;
 
 
     let submitted = false;
+
 
     /*
      * Declare interval before calling tick().
@@ -436,6 +431,7 @@
             return;
         }
 
+
         const remainingMs =
             endTime - Date.now();
 
@@ -449,14 +445,22 @@
 
             submitted = true;
 
+
             if (timerInterval !== null) {
                 clearInterval(timerInterval);
             }
 
+
             /*
-             * Automatically submit the exam.
+             * Save answers one final time before
+             * automatically submitting.
              */
-            examForm.submit();
+            saveAnswers().finally(function () {
+
+                examForm.submit();
+
+            });
+
 
             return;
         }
@@ -472,6 +476,7 @@
         const minutes =
             Math.floor(totalSeconds / 60);
 
+
         const seconds =
             totalSeconds % 60;
 
@@ -480,6 +485,7 @@
             String(minutes).padStart(2, '0') +
             ":" +
             String(seconds).padStart(2, '0');
+
     }
 
 
@@ -496,14 +502,11 @@
         setInterval(tick, 1000);
 
 
+
     /* =====================================================
        AUTO-SAVE
        ===================================================== */
 
-    /*
-     * Prevent multiple save requests from happening
-     * simultaneously.
-     */
     let saveInProgress = false;
 
 
@@ -512,24 +515,29 @@
      */
     async function saveAnswers() {
 
-        if (submitted || saveInProgress) {
+        if (saveInProgress) {
             return;
         }
 
+
         saveInProgress = true;
+
 
         try {
 
             const formData =
                 new FormData(examForm);
 
+
             /*
-             * Remove the CSRF token from the answer data.
-             * We send it separately in the request header.
+             * Remove CSRF token from form data.
+             * It is sent separately through the header.
              */
-            formData.delete(
-                document.getElementById('csrfToken').name
-            );
+            const csrfName =
+                document.getElementById('csrfToken').name;
+
+
+            formData.delete(csrfName);
 
 
             const response =
@@ -555,6 +563,7 @@
 
             }
 
+
         } catch (error) {
 
             console.warn(
@@ -562,11 +571,15 @@
                 error
             );
 
+
         } finally {
 
             saveInProgress = false;
+
         }
+
     }
+
 
 
     /* =====================================================
@@ -595,6 +608,7 @@
     );
 
 
+
     /* =====================================================
        SUBJECTIVE AUTO-SAVE
        ===================================================== */
@@ -615,11 +629,8 @@
                 'input',
                 function () {
 
-                    /*
-                     * Wait until the student stops typing
-                     * for 1 second before saving.
-                     */
                     clearTimeout(typingTimer);
+
 
                     typingTimer =
                         setTimeout(
@@ -638,22 +649,19 @@
     );
 
 
+
     /* =====================================================
        PERIODIC AUTO-SAVE
        ===================================================== */
 
-    /*
-     * Also save every 10 seconds.
-     *
-     * This provides additional protection if the student
-     * is typing continuously.
-     */
     const autoSaveInterval =
         setInterval(
             function () {
 
                 if (!submitted) {
+
                     saveAnswers();
+
                 }
 
             },
@@ -661,24 +669,37 @@
         );
 
 
+
     /* =====================================================
        LOAD SAVED ANSWERS
        ===================================================== */
 
     /*
-     * The server already contains answers belonging to
-     * this attempt.
+     * IMPORTANT:
      *
-     * The controller/service currently exposes the attempt
-     * to this page, so we can restore those answers here.
+     * The previous code generated invalid JavaScript when
+     * responseText was null.
+     *
+     * We now add ONLY answers that actually contain a value.
      */
 
-    const savedAnswers = {
-        /*[# th:each="answer : ${attempt.answers}"]*/
-        /*[[${answer.question.id}]]*/ 0:
-            /*[[${answer.responseText}]]*/ null,
-        /*[/]*/
-    };
+    const savedAnswers = {};
+
+
+    /*[# th:each="answer : ${attempt.answers}"]*/
+
+    /*[# th:if="${answer.responseText != null}"]*/
+
+    savedAnswers[
+        /*[[${answer.question.id}]]*/ 0
+    ] =
+        /*[[${answer.responseText}]]*/ "";
+
+
+    /*[/]*/
+
+    /*[/]*/
+
 
 
     /*
@@ -690,11 +711,20 @@
             const value =
                 savedAnswers[questionId];
 
-            if (value === null || value === undefined) {
+
+            if (
+                value === null ||
+                value === undefined
+            ) {
+
                 return;
+
             }
 
 
+            /*
+             * Try to restore MCQ answer.
+             */
             const radio =
                 examForm.querySelector(
                     'input[name="q_' +
@@ -710,9 +740,13 @@
                 radio.checked = true;
 
                 return;
+
             }
 
 
+            /*
+             * Try to restore subjective answer.
+             */
             const textarea =
                 examForm.querySelector(
                     'textarea[name="q_' +
@@ -731,6 +765,7 @@
     );
 
 
+
     /* =====================================================
        FORM SUBMISSION
        ===================================================== */
@@ -741,22 +776,39 @@
 
             submitted = true;
 
+
             if (timerInterval !== null) {
-                clearInterval(timerInterval);
+
+                clearInterval(
+                    timerInterval
+                );
+
             }
 
-            clearInterval(autoSaveInterval);
+
+            clearInterval(
+                autoSaveInterval
+            );
+
 
             if (typingTimer !== null) {
-                clearTimeout(typingTimer);
+
+                clearTimeout(
+                    typingTimer
+                );
+
             }
 
+
             if (submitButton) {
+
                 submitButton.disabled = true;
+
             }
 
         }
     );
+
 
 
     /* =====================================================
