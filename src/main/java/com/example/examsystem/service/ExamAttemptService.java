@@ -6,6 +6,7 @@ import com.example.examsystem.repository.ExamAttemptRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +44,7 @@ public class ExamAttemptService {
                     LocalDateTime endTime = existingAttempt.getStartedAt()
                             .plusMinutes(exam.getDurationMinutes());
 
-                    if (LocalDateTime.now().isAfter(endTime)) {
+                    if (LocalDateTime.now(Clock.systemUTC()).isAfter(endTime)) {
 
                         existingAttempt.setSubmittedAt(endTime);
                         existingAttempt.setStatus(AttemptStatus.SUBMITTED);
@@ -61,7 +62,7 @@ public class ExamAttemptService {
 
                     attempt.setExam(exam);
                     attempt.setStudent(student);
-                    attempt.setStartedAt(LocalDateTime.now());
+                    attempt.setStartedAt(LocalDateTime.now(Clock.systemUTC()));
                     attempt.setStatus(AttemptStatus.IN_PROGRESS);
                     attempt.setTotalMarksObtained(0);
 
@@ -141,7 +142,8 @@ public class ExamAttemptService {
         LocalDateTime endTime = attempt.getStartedAt()
                 .plusMinutes(exam.getDurationMinutes());
 
-        boolean timeExpired = LocalDateTime.now().isAfter(endTime);
+        boolean timeExpired =
+                LocalDateTime.now(Clock.systemUTC()).isAfter(endTime);
 
         int totalAutoGraded = 0;
 
@@ -177,7 +179,7 @@ public class ExamAttemptService {
         }
 
         attempt.setSubmittedAt(
-                timeExpired ? endTime : LocalDateTime.now()
+                timeExpired ? endTime : LocalDateTime.now(Clock.systemUTC())
         );
 
         attempt.setStatus(AttemptStatus.SUBMITTED);

@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -74,6 +75,8 @@ public class StudentController {
 
         model.addAttribute("exam", exam);
         model.addAttribute("attempt", attempt);
+        model.addAttribute("startedAtEpochMillis",
+                attempt.getStartedAt().toInstant(ZoneOffset.UTC).toEpochMilli());
 
         return "exam-take";
     }

@@ -377,10 +377,11 @@
        ===================================================== */
 
     /*
-     * Get the attempt start time as an absolute timestamp.
+     * Start time as an absolute timestamp in milliseconds.
+     * StudentController provides this value in UTC.
      */
     const startTime =
-        /*[[${attempt.startedAt.atZone(T(java.time.ZoneId).systemDefault()).toInstant().toEpochMilli()}]]*/ 0;
+        /*[[${startedAtEpochMillis}]]*/ 0;
 
 
     /*
@@ -675,14 +676,8 @@
        ===================================================== */
 
     /*
-     * IMPORTANT:
-     *
-     * The previous code generated invalid JavaScript when
-     * responseText was null.
-     *
-     * We now add ONLY answers that actually contain a value.
+     * Add only answers that actually contain a value.
      */
-
     const savedAnswers = {};
 
 
