@@ -1,6 +1,11 @@
 package com.example.examsystem.service;
 
-import com.example.examsystem.model.*;
+import com.example.examsystem.model.Exam;
+import com.example.examsystem.model.Question;
+import com.example.examsystem.model.QuestionType;
+import com.example.examsystem.model.User;
+import com.example.examsystem.model.Class;
+import com.example.examsystem.model.Subject;
 import com.example.examsystem.repository.ExamRepository;
 import com.example.examsystem.repository.QuestionRepository;
 import org.springframework.stereotype.Service;
@@ -19,13 +24,32 @@ public class ExamService {
     }
 
     public Exam createExam(String title, String description, int durationMinutes, User creator) {
-        Exam exam = new Exam();
-        exam.setTitle(title);
-        exam.setDescription(description);
-        exam.setDurationMinutes(durationMinutes);
-        exam.setCreatedBy(creator);
-        return examRepository.save(exam);
-    }
+    Exam exam = new Exam();
+    exam.setTitle(title);
+    exam.setDescription(description);
+    exam.setDurationMinutes(durationMinutes);
+    exam.setCreatedBy(creator);
+    return examRepository.save(exam);
+}
+
+public Exam createExam(String title,
+                       String description,
+                       int durationMinutes,
+                       User creator,
+                       Class examClass,
+                       Subject subject) {
+
+    Exam exam = new Exam();
+
+    exam.setTitle(title);
+    exam.setDescription(description);
+    exam.setDurationMinutes(durationMinutes);
+    exam.setCreatedBy(creator);
+    exam.setExamClass(examClass);
+    exam.setSubject(subject);
+
+    return examRepository.save(exam);
+}
 
     public Exam getExam(Long id) {
         return examRepository.findById(id)

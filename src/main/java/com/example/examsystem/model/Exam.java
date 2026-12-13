@@ -30,6 +30,14 @@ public class Exam {
     @JoinColumn(name = "created_by")
     private User createdBy;
 
+    @ManyToOne
+    @JoinColumn(name = "class_id")
+    private Class examClass;
+
+    @ManyToOne
+    @JoinColumn(name = "subject_id")
+    private Subject subject;
+
     private boolean published = false;
 
     @OneToMany(mappedBy = "exam", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -97,6 +105,22 @@ public class Exam {
 
     public void setCreatedBy(User createdBy) {
         this.createdBy = createdBy;
+    }
+
+    public Class getExamClass() {
+        return examClass;
+    }
+
+    public void setExamClass(Class examClass) {
+        this.examClass = examClass;
+    }
+
+    public Subject getSubject() {
+        return subject;
+    }
+
+    public void setSubject(Subject subject) {
+        this.subject = subject;
     }
 
     public boolean isPublished() {

@@ -139,7 +139,9 @@
                    th:value="${_csrf.token}">
 
 
-            <!-- Title -->
+            <!-- =================================================
+                 EXAM TITLE
+                 ================================================= -->
 
             <div class="create-form-group">
 
@@ -162,7 +164,9 @@
             </div>
 
 
-            <!-- Description -->
+            <!-- =================================================
+                 DESCRIPTION
+                 ================================================= -->
 
             <div class="create-form-group">
 
@@ -183,7 +187,85 @@
             </div>
 
 
-            <!-- Duration -->
+            <!-- =================================================
+                 CLASS
+                 ================================================= -->
+
+            <div class="create-form-group">
+
+                <label for="classId">
+                    Class
+                    <span>*</span>
+                </label>
+
+                <select
+                    id="classId"
+                    name="classId"
+                    required>
+
+                    <option value="">
+                        Select Class
+                    </option>
+
+                    <option
+                        th:each="classItem : ${classes}"
+                        th:value="${classItem.id}"
+                        th:text="${classItem.program.name
+                                  + ' - Year '
+                                  + classItem.year
+                                  + ' - '
+                                  + classItem.branch}">
+
+                    </option>
+
+                </select>
+
+                <small>
+                    Select the class that should be allowed to take this exam.
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 SUBJECT
+                 ================================================= -->
+
+            <div class="create-form-group">
+
+                <label for="subjectId">
+                    Subject
+                    <span>*</span>
+                </label>
+
+                <select
+                    id="subjectId"
+                    name="subjectId"
+                    required>
+
+                    <option value="">
+                        Select Subject
+                    </option>
+
+                    <option
+                        th:each="subject : ${subjects}"
+                        th:value="${subject.id}"
+                        th:text="${subject.name}">
+
+                    </option>
+
+                </select>
+
+                <small>
+                    Select the subject for this examination.
+                </small>
+
+            </div>
+
+
+            <!-- =================================================
+                 DURATION
+                 ================================================= -->
 
             <div class="create-form-group">
 
